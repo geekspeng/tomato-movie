@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+
+# build outputs
+dist/
+lib/
+.output/
+.nitro/
+.dev/
+dev-dist/
+coverage/
+stats.html
+
+# env & secrets
+.env
+.env.*
+!.env.example
+
+# misc
+.DS_Store
+*.log
+.eslintcache
+.vite/

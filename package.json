@@ -1,0 +1,24 @@
+{
+  "name": "tomato-movie",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@10.30.3",
+  "scripts": {
+    "dev": "pnpm --filter @tomato-movie/providers build && pnpm --filter @tomato-movie/web dev",
+    "build": "pnpm --filter @tomato-movie/providers build && pnpm --filter @tomato-movie/web build",
+    "build:pwa": "pnpm --filter @tomato-movie/providers build && pnpm --filter @tomato-movie/web build:pwa",
+    "build:backend": "pnpm --filter @tomato-movie/backend build",
+    "build:proxy": "pnpm --filter @tomato-movie/proxy build",
+    "test": "pnpm --filter @tomato-movie/web test",
+    "preinstall": "npx -y only-allow pnpm"
+  },
+  "pnpm": {
+    "overrides": {
+      "get-func-name@<2.0.1": ">=2.0.1",
+      "postcss@<8.4.31": ">=8.4.31",
+      "@babel/traverse@<7.23.2": ">=7.23.2",
+      "crypto-js@<4.2.0": ">=4.2.0",
+      "rollup": "npm:@rollup/wasm-node"
+    }
+  }
+}
