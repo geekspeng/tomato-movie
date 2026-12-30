@@ -7,11 +7,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 TomatoMovie 是基于 movie-web 的中文定制版，以 pnpm workspace monorepo 组织：
 
 - `apps/web` — 纯客户端 React SPA，用于观看电影和剧集。没有服务端，不做 SSR：元数据来自 TMDB，播放流由浏览器端从第三方资源站抓取（也可通过可选的 provider API 或浏览器扩展完成）。技术栈为 Vite、React 18、TypeScript（strict）、Zustand、Tailwind 和 i18next。
-- `apps/backend` — 账号/进度/书签/设置同步后端（Fastify + MikroORM + PostgreSQL）。
-- `apps/proxy` — CORS 代理（Nitro，可部署到 Cloudflare/AWS/Netlify/Node）。
-- `packages/providers` — 资源站抓取库 `@tomato-movie/providers`（vite lib 模式构建到 `lib/`），供 web 通过 `workspace:*` 依赖使用。
+- `packages/providers` — 资源站抓取库 `@tomato-movie/providers`（vite lib 模式构建到 `lib/`），供 web 通过 `workspace:*` 依赖使用。**非凡源（ffzy）实现在这里**（`src/providers/sources/ffzy/`）。
 
 定制点：默认/回退语言为 `zh`，链接指向 `FreeServiceSource`，构建时注入广告脚本（见下文"构建流程"）。
+
+账号后端与 CORS 代理不在本仓库：前端通过 `VITE_BACKEND_URL` / `VITE_CORS_PROXY_URL` 指向已部署实例（源码在 geekspeng 的 movie-web-backend / movie-web-proxy 独立仓库）。没有 backend 时前端游客模式可用，仅云同步不可用。
 
 ## 命令
 
@@ -22,19 +22,19 @@ pnpm install        # 安装全部 workspace 依赖
 pnpm dev            # 前端开发服务器（自动先构建 providers）；vite-plugin-checker 以右上角浮层提示 TS 错误
 pnpm build          # 前端生产构建（先构建 providers），输出 apps/web/dist/
 pnpm build:pwa      # 带 service worker 构建（VITE_PWA_ENABLED=true）
-pnpm test           # 前端 Vitest（jsdom 环境）；单文件：pnpm --filter @tomato-movie/web test <path/to/file.test.ts>
-pnpm build:backend  # 后端 tsc 构建到 apps/backend/dist/
-pnpm build:proxy    # Nitro 构建代理
+pnpm test           # 前端 Vitest（jsdom 环境，当前无测试文件，--passWithNoTests）；单文件：pnpm --filter @tomato-movie/web test <path>
 ```
 
-用 `pnpm --filter @tomato-movie/<web|backend|proxy|providers> <script>` 直接操作单个项目。
+用 `pnpm --filter @tomato-movie/<web|providers> <script>` 直接操作单个项目。
 
 仓库当前没有可用的 ESLint 配置或 lint 脚本（web 的 lint workflow 已被注释）。格式化使用 Prettier：`npx prettier --write <file>`（printWidth 160、`bracketSameLine`、分号、箭头函数参数始终加括号）。
 
 ## workspace 注意事项
 
-- `@tomato-movie/providers` 通过 `workspace:*` 被 web 引用，其 `main`/`exports` 指向编译产物 `lib/`。修改 providers 源码后需要重新 build（`pnpm dev`/`pnpm build` 已自动先构建它）。
-- pnpm overrides 必须放在根 `package.json` 的 `pnpm.overrides`（已合并 web 与 proxy 原有的 rollup/crypto-js 等覆盖），子包内的 overrides 会被忽略。
+- `@tomato-movie/providers` 通过 `workspace:*` 被 web 引用，其 `main`/`exports` 指向编译产物 `lib/`。修改 providers 源码后需要重新 build（`pnpm dev`/`pnpm build` 已自动先构建它）。providers 构建链中的 api-extractor 依赖 TS 5.4.2，不能随意升级其 typescript 解析。
+- pnpm overrides 必须放在根 `package.json` 的 `pnpm.overrides`（rollup→wasm-node 等）；子包内的 overrides 会被忽略。pnpm override 的范围选择器按"满足范围"级联匹配，不要用来给不同项目钉不同版本。
+- 关键版本已按旧仓库 lockfile 钉死精确值，避免浮动解析破坏类型检查：web `typescript@5.5.4`、`ofetch@1.3.4`；providers 保持 `^5.4.3`（解析到 5.9.x 可用）。
+- `.npmrc` 中 `@tanstack` scope 单独走官方源（npmmirror 镜像曾缺 `@tanstack/virtual-core@3.22.4`）。
 - 根目录统一 `pnpm-lock.yaml`；子包内不再有各自 lockfile。
 
 ## 环境变量与运行时配置
@@ -76,7 +76,7 @@ pnpm build:proxy    # Nitro 构建代理
 
 ### 浏览器扩展
 
-`apps/web/src/backend/extension/` 通过 `@plasmohq/messaging` 与配套扩展通信：`messaging.ts` 负责扩展检测/兼容性（`compatibility.ts`）、代理请求（`request.ts`）、流准备（`streams.ts`）以及后台页面控制（`plasmo.ts`）。`src/utils/extension.ts` 和 onboarding 页面负责扩展的安装引导。扩展本身目前是独立仓库（Plasmo 项目）。
+`apps/web/src/backend/extension/` 通过 `@plasmohq/messaging` 与配套扩展通信：`messaging.ts` 负责扩展检测/兼容性（`compatibility.ts`）、代理请求（`request.ts`）、流准备（`streams.ts`）以及后台页面控制（`plasmo.ts`）。`src/utils/extension.ts` 和 onboarding 页面负责扩展的安装引导。扩展本身是独立仓库（Plasmo 项目）。
 
 ## UI、主题与国际化（apps/web）
 
@@ -96,7 +96,7 @@ pnpm build:proxy    # Nitro 构建代理
 
 ## 部署
 
-三个 Dockerfile 都以**仓库根目录**为构建上下文（`docker build -f apps/<name>/Dockerfile .`），内含 workspace manifests + 分层构建。`apps/backend` 还有开发用的 `dev.Dockerfile`（仍是单仓库时代的配置，按需更新）。根目录 `docker-compose.yaml` 提供 web（及注释掉的 backend/proxy）服务。
+web 的 Dockerfile 以**仓库根目录**为构建上下文（`docker build -f apps/web/Dockerfile .`），内含 workspace manifests + 分层构建（先构建 providers 再构建 web）。根目录 `docker-compose.yaml` 提供 web 服务。
 
 ## 约定与注意事项
 
