@@ -64,8 +64,8 @@ export default defineConfig(({ mode }) => {
         },
         includeAssets: ["favicon.ico", "apple-touch-icon.png", "safari-pinned-tab.svg"],
         manifest: {
-          name: "TomatoMovie",
-          short_name: "TomatoMovie",
+          name: "番茄影视",
+          short_name: "番茄影视",
           description: "The place for your favourite movies & shows",
           theme_color: "#120f1d",
           background_color: "#120f1d",
