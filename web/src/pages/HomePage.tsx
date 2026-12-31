@@ -7,6 +7,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { useSearchQuery } from "@/hooks/useSearchQuery";
 import { HomeLayout } from "@/pages/layouts/HomeLayout";
 import { BookmarksPart } from "@/pages/parts/home/BookmarksPart";
+import { CatalogHomeSections } from "@/pages/parts/home/CatalogHomeSections";
 import { HeroPart } from "@/pages/parts/home/HeroPart";
 import { WatchingPart } from "@/pages/parts/home/WatchingPart";
 import { SearchListPart } from "@/pages/parts/search/SearchListPart";
@@ -55,6 +56,7 @@ export function HomePage() {
           <>
             <BookmarksPart />
             <WatchingPart />
+            <CatalogHomeSections />
           </>
         )}
       </WideContainer>

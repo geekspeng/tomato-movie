@@ -1,9 +1,10 @@
-import { FullScraperEvents, RunOutput, ScrapeMedia } from "@tomato-movie/providers";
+import { FullScraperEvents, RunOutput, ScrapeMedia, flags } from "@tomato-movie/providers";
 import { RefObject, useCallback, useEffect, useRef, useState } from "react";
 
 import { isExtensionActiveCached } from "@/backend/extension/messaging";
 import { prepareStream } from "@/backend/extension/streams";
-import { connectServerSideEvents, getCachedMetadata, makeProviderUrl } from "@/backend/helpers/providerApi";
+import { fetchCatalogStreams } from "@/backend/helpers/catalogApi";
+import { connectServerSideEvents, getCachedMetadata, makeProviderUrl, setCachedMetadata } from "@/backend/helpers/providerApi";
 import { getLoadbalancedProviderApiUrl } from "@/backend/providers/fetchers";
 import { getProviders } from "@/backend/providers/providers";
 
@@ -132,9 +133,44 @@ export function useScrape() {
 
   const startScraping = useCallback(
     async (media: ScrapeMedia) => {
-      const providerApiUrl = getLoadbalancedProviderApiUrl(); 
+      startScrape();
+
+      // 片库直连：索引命中则直接用库里的 m3u8 起播，跳过抓取（秒开），失败再走抓取
+      try {
+        const catalogSources = await fetchCatalogStreams(media);
+        if (catalogSources.length > 0) {
+          // 注册伪源到元数据缓存，让源列表 UI（init/start/update 事件）正常工作
+          const known = getCachedMetadata();
+          const newMetas = catalogSources
+            .filter((s) => !known.find((m) => m.id === s.sourceId))
+            .map((s) => ({ type: "source" as const, id: s.sourceId, rank: 0, name: s.name, mediaTypes: [media.type] }));
+          if (newMetas.length > 0) setCachedMetadata([...known, ...newMetas]);
+
+          initEvent({ sourceIds: catalogSources.map((s) => s.sourceId) });
+          for (const source of catalogSources) {
+            startEvent(source.sourceId);
+            updateEvent({ id: source.sourceId, percentage: 100, status: "success" });
+          }
+          const chosen = catalogSources[0];
+          const output: RunOutput = {
+            sourceId: chosen.sourceId,
+            stream: {
+              id: "primary",
+              type: "hls",
+              playlist: chosen.url,
+              flags: [flags.CORS_ALLOWED],
+              captions: [],
+            },
+          };
+          if (isExtensionActiveCached()) await prepareStream(output.stream);
+          return getResult(output);
+        }
+      } catch (err) {
+        console.warn("catalog direct-play lookup failed, falling back to scraping", err);
+      }
+
+      const providerApiUrl = getLoadbalancedProviderApiUrl();
       if (providerApiUrl && !isExtensionActiveCached()) {
-        startScrape();
         const baseUrlMaker = makeProviderUrl(providerApiUrl);
         const conn = await connectServerSideEvents<RunOutput | "">(baseUrlMaker.scrapeAll(media), ["completed", "noOutput"]);
         conn.on("init", initEvent);
@@ -147,7 +183,6 @@ export function useScrape() {
         return getResult(sseOutput === "" ? null : sseOutput);
       }
 
-      startScrape();
       const providers = getProviders();
       const output = await providers.runAll({
         media,

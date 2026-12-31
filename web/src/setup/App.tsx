@@ -22,6 +22,7 @@ import { LanguageProvider } from "@/stores/language";
 
 const DeveloperPage = lazy(() => import("@/pages/DeveloperPage"));
 const TestView = lazy(() => import("@/pages/developer/TestView"));
+const LibraryPage = lazy(() => import("@/pages/LibraryPage"));
 const PlayerView = lazyWithPreload(() => import("@/pages/PlayerView"));
 const SettingsPage = lazyWithPreload(() => import("@/pages/Settings"));
 
@@ -112,6 +113,14 @@ function App() {
         />
         <Route path="/browse/:query?" element={<HomePage />} />
         <Route path="/" element={<HomePage />} />
+        <Route
+          path="/library"
+          element={
+            <Suspense fallback={null}>
+              <LibraryPage />
+            </Suspense>
+          }
+        />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/about" element={<AboutPage />} />

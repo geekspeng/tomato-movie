@@ -7,12 +7,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 TomatoMovie 是基于 movie-web 的中文定制版，以 pnpm workspace monorepo 组织：
 
 - `web` — 纯客户端 React SPA，用于观看电影和剧集。没有服务端，不做 SSR：元数据来自 TMDB，播放流由浏览器端从第三方资源站抓取（也可通过可选的 provider API 或浏览器扩展完成）。技术栈为 Vite、React 18、TypeScript（strict）、Zustand、Tailwind 和 i18next。
-- `providers` — 资源站抓取库 `@tomato-movie/providers`（vite lib 模式构建到 `lib/`），供 web 通过 `workspace:*` 依赖使用。**非凡源（ffzy）实现在这里**（`src/providers/sources/ffzy/`）。
-- `proxy` — CORS 代理 `@tomato-movie/proxy`（Nitro）。浏览器 JS 跨域读取第三方站响应要求对方返回 CORS 头，资源站 API 基本都不返回（含国内源如 ffzy），抓取请求必须经代理转发；播放流（m3u8，`CORS_ALLOWED`）由 hls.js 直连不走代理。可部署到 Cloudflare Workers（`wrangler.toml`）/ Node / Netlify Edge。
+- `providers` — 资源站抓取库 `@tomato-movie/providers`（vite lib 模式构建到 `lib/`），供 web 和 gateway 通过 `workspace:*` 依赖使用。**通用苹果CMS源工厂在这里**（`src/providers/sources/maccms/` 的 `createMaccmsScraper`），非凡源（ffzy）只是它的一个实例（`src/providers/sources/ffzy/`）。任何苹果CMS `provide/vod` 资源站都可以通过配置接入，无需写代码。
+- `gateway` — 源网关 `@tomato-movie/gateway`（Nitro，原 proxy 目录改名）：CORS 代理 + 服务端抓取 + 片库索引。浏览器 JS 跨域读取第三方站响应要求对方返回 CORS 头，资源站 API 基本都不返回（含国内源如 ffzy），抓取请求必须经代理转发；播放流（m3u8，`CORS_ALLOWED`）由 hls.js 直连不走代理。四组端点：① `/?destination=` CORS 转发；② provider API 服务端抓取 `GET /metadata`、`GET /scrape`、`GET /scrape/source`、`/scrape/embed`（SSE 协议，前端由 `web/src/backend/helpers/providerApi.ts` 消费）；③ 片库索引 `/api/catalog/*`（见下文"片库索引（catalog）"）；④ 苹果CMS 兼容端点 `GET /provide/vod`（把整个片库伪装成一条标准 maccms 源，TVBox/影视仓等客户端配置 `{"key":"tomato","name":"Tomato片库","type":0,"api":"https://网关/provide/vod"}` 即可消费，实现见 `gateway/src/utils/catalog/provide.ts`）。源列表来自 `GATEWAY_SOURCES` 环境变量（`id|name|baseUrl` 逗号分隔，baseUrl 为苹果CMS `provide/vod` JSON 端点；Workers 上用 `NITRO_GATEWAY_SOURCES`）。**注意：catalog 需要 Node ≥22.5（`node:sqlite`），Cloudflare Workers 部署只有 ①② 能用**；Node 部署用 `pnpm build:gateway` / `node gateway/.output/server/index.mjs`。
 
 定制点：默认/回退语言为 `zh`，链接指向 `FreeServiceSource`，构建时注入广告脚本（见下文"构建流程"）。
 
-账号后端不在本仓库（可选）：不配置 `VITE_BACKEND_URL` 时前端为游客模式，仅云同步/账号不可用。CORS 代理源码在本仓库 `proxy/`，部署后把实例地址填入 `VITE_CORS_PROXY_URL`（可逗号分隔多个做负载均衡；`|type=api;...|URL` 条目表示 provider API 服务端抓取，见 `web/src/utils/proxyUrls.ts`）。
+账号后端不在本仓库（可选）：不配置 `VITE_BACKEND_URL` 时前端为游客模式，仅云同步/账号不可用。CORS 代理源码在本仓库 `gateway/`，部署后把实例地址填入 `VITE_CORS_PROXY_URL`（可逗号分隔多个做负载均衡；`|type=api;...|URL` 条目表示 provider API 服务端抓取，见 `web/src/utils/proxyUrls.ts`）。
 
 ## 命令
 
@@ -23,11 +23,12 @@ pnpm install        # 安装全部 workspace 依赖
 pnpm dev            # 前端开发服务器（自动先构建 providers）；vite-plugin-checker 以右上角浮层提示 TS 错误
 pnpm build          # 前端生产构建（先构建 providers），输出 web/dist/
 pnpm build:pwa      # 带 service worker 构建（VITE_PWA_ENABLED=true）
-pnpm build:proxy    # 构建代理（Nitro，Node 预设，输出 proxy/.output/）
+pnpm build:gateway  # 构建源网关（先构建 providers；Nitro，Node 预设，输出 gateway/.output/）
+pnpm dev:gateway    # 本地跑源网关（先构建 providers）
 pnpm test           # 前端 Vitest（jsdom 环境，当前无测试文件，--passWithNoTests）；单文件：pnpm --filter @tomato-movie/web test <path>
 ```
 
-用 `pnpm --filter @tomato-movie/<web|providers|proxy> <script>` 直接操作单个项目。
+用 `pnpm --filter @tomato-movie/<web|providers|gateway> <script>` 直接操作单个项目。
 
 仓库当前没有可用的 ESLint 配置或 lint 脚本（web 的 lint workflow 已被注释）。格式化使用 Prettier：`npx prettier --write <file>`（printWidth 160、`bracketSameLine`、分号、箭头函数参数始终加括号）。
 
@@ -45,7 +46,7 @@ pnpm test           # 前端 Vitest（jsdom 环境，当前无测试文件，--p
 
 运行时配置通过 `web/src/setup/config.ts` 的 `conf()` 读取，优先级为：先 `import.meta.env.VITE_*`，再 `public/config.js` 提供的 `window.__CONFIG__`。由于 `conf()` 在调用时才读取（而非模块加载时），两种来源都可以生效。其他常用变量：`VITE_BACKEND_URL`、`VITE_NORMAL_ROUTER`、`VITE_HAS_ONBOARDING`、`VITE_DISALLOWED_IDS`、`VITE_CDN_REPLACEMENTS`、`VITE_TURNSTILE_KEY`、`VITE_ALLOW_AUTOPLAY`、`VITE_PWA_ENABLED`、`VITE_GOOGLE_ADS_ID`、`VITE_GOOGLE_TAG_ID`。
 
-`VITE_CORS_PROXY_URL` 中的代理条目以逗号分隔；条目可以写成 `|type=api;...|URL`，表示它是 provider API 而不是 CORS 代理（见 `web/src/utils/proxyUrls.ts`）。`NORMAL_ROUTER=false`（默认）使用 `HashRouter`，`true` 使用 `BrowserRouter`。
+`VITE_CORS_PROXY_URL` 中的代理条目以逗号分隔；条目可以写成 `|type=api;...|URL`，表示它是 provider API 而不是 CORS 代理（见 `web/src/utils/proxyUrls.ts`）。`NORMAL_ROUTER=false`（默认）使用 `HashRouter`，`true` 使用 `BrowserRouter`。`VITE_MACCMS_SOURCES`（可选）为浏览器抓取模式追加苹果CMS源，格式 `id|name|baseUrl` 逗号分隔（见 `web/src/backend/providers/providers.ts`）；provider API 模式下不需要它——源列表由网关 `/metadata` 下发。`VITE_CATALOG_URL`（可选）指定片库网关地址，不配则回落到第一个 `|type=api|` 条目；两者都没有时片库 UI（首页 catalog 区块 + `/library` 页 + 导航入口）整体隐藏。
 
 ## web 启动流程
 
@@ -53,7 +54,7 @@ pnpm test           # 前端 Vitest（jsdom 环境，当前无测试文件，--p
 
 - `MigrationRunner` 执行 `initializeOldStores()`，在渲染前迁移旧 localStorage 数据。
 - `AuthWrapper`（`useAuthRestore`）在渲染前从后端恢复账号会话。
-- `App`（`src/setup/App.tsx`）定义路由：`/`、`/browse/:query?`、`/media/:media` 和 `/media/:media/:season/:episode`（播放器）、`/settings`、`/login`、`/register`、`/onboarding/*`、`/about`、`/admin`、`/dev*`。旧格式 URL 通过 `convertLegacyUrl` 转换；`/s/:query` 会做 TMDB 快速搜索并重定向。
+- `App`（`src/setup/App.tsx`）定义路由：`/`、`/browse/:query?`、`/library`（片库，懒加载）、`/media/:media` 和 `/media/:media/:season/:episode`（播放器）、`/settings`、`/login`、`/register`、`/onboarding/*`、`/about`、`/admin`、`/dev*`。旧格式 URL 通过 `convertLegacyUrl` 转换；`/s/:query` 会做 TMDB 快速搜索并重定向。
 
 ## 状态管理（web）
 
@@ -98,7 +99,21 @@ pnpm test           # 前端 Vitest（jsdom 环境，当前无测试文件，--p
 
 ## 部署
 
-web 与 proxy 的 Dockerfile 都以**仓库根目录**为构建上下文（`docker build -f web/Dockerfile .` / `docker build -f proxy/Dockerfile .`），内含 workspace manifests + 分层构建（web 先构建 providers）。根目录 `docker-compose.yaml` 提供 web 服务（proxy 注释备用）。proxy 部署到 Cloudflare Workers：`pnpm --filter @tomato-movie/proxy build:cloudflare` 后 `wrangler deploy`。
+web 与 gateway 的 Dockerfile 都以**仓库根目录**为构建上下文（`docker build -f web/Dockerfile .` / `docker build -f gateway/Dockerfile .`），内含 workspace manifests + 分层构建（web 先构建 providers；gateway 基镜像为 node:22-alpine）。根目录 `docker-compose.yaml` 提供 web 服务（gateway 注释备用）。gateway 部署到 Cloudflare Workers（仅 CORS 代理 + 抓取端点）：`pnpm --filter @tomato-movie/gateway build:cloudflare` 后 `wrangler deploy`。
+
+## 片库索引（catalog，gateway 内）
+
+采集苹果CMS资源站的 `provide/vod` 接口入库（SQLite，`node:sqlite`，默认 `gateway/.data/catalog.db`，路径 `CATALOG_DB_PATH`），TMDB 匹配补海报/评分/tmdbId（`TMDB_READ_API_KEY`；base 按 `api.themoviedb.org` → `api.tmdb.org` 依次回退，或 `TMDB_API_BASE` 自定义镜像）。实现位于 `gateway/src/utils/catalog/`（db/parse/collect/match/queries/lookup/provide/stats）。API：`GET /api/catalog/list`（筛选 `type/cat/year/area/lang/sort`）、`/search?q=`、`/detail/:id`、`/home`、`/rank?range=week|month|all`、`/lookup/:tmdbId`（直连播放反查）、`POST /play`（播放统计回写，body `{tmdbId}`）；采集触发：`POST /api/catalog/collect?mode=recent|increment|full`（`CATALOG_ADMIN_TOKEN` 设置后需 `x-admin-token` 头），另有 Nitro 定时任务 `catalog:collect`（`scheduledTasks`，每日 04:00 增量）。首采建议 `mode=recent&pages=N`，`full` 会遍历全站列表页，耗时较长。`GET /provide/vod` 兼容端点支持 `ac=list|detail` + `pg/t/wd/ids/h` 参数，类型数字编码固定为 1=电影 2=剧集 3=动漫 4=综艺。
+
+热度展示/排序统一为 `hits + local_hits` 合并值（queries.ts 的 `HITS_EXPR`，provide/lookup 同样使用）：`hits` 来自资源站、每次采集会被覆盖；`local_hits` 是本站播放回写（web 在片库直连命中时 `POST /api/catalog/play`），采集不动它，db.ts 启动迁移会给存量库补该列。注意 TVBox 系客户端经 `/provide/vod` 直连播放不经过网关，不计入。
+
+源列表转换脚本：`node gateway/scripts/convert-sources.mjs <TVBox配置/LibreTV配置的URL或本地JSON>` —— 深度遍历提取所有苹果CMS `provide/vod` 候选源（自动过滤 `csp_` 爬虫条目、归一化 `?query`/`/at/xml` 变体、去重），并发探测可用性后输出可直接粘贴的 `GATEWAY_SOURCES=...`。选项 `--timeout/--concurrency/--include-failed/--json`。零依赖，Node ≥18。
+
+web 侧接入（`web/src/backend/helpers/catalogApi.ts`）：`getCatalogUrl()` 解析片库地址；首页 `pages/parts/home/CatalogHomeSections.tsx` 渲染"最近更新/热门"两行（仅展示已匹配 TMDB 的条目并按 tmdbId 去重）；片库页 `pages/LibraryPage.tsx`（`/library`，懒加载）提供 类型/地区/年份/排序 筛选 + 片库内搜索 + 分页加载。卡片点击跳转标准 `/media/tmdb-*` 详情路由（复用 MediaCard），未匹配 TMDB 的条目仅展示不可跳转。
+
+### 片库直连播放
+
+播放时的源发现顺序：**片库反查 →（未命中才）抓取**。`hooks/useProviderScrape.tsx` 的 `startScraping` 先调 `fetchCatalogStreams(media)`（网关 `GET /api/catalog/lookup/:tmdbId?type=&episode=`，网关按 tmdb_id 反查并按集数从 `episodes` JSON 里选集），命中则把每条线路注册为伪源（`catalog-<sourceId>`，注入 `setCachedMetadata` 让源列表 UI 正常工作）并直接返回 RunOutput（hls 直链），整个流程零抓取秒开。拿到可播线路的新鲜反查会向 `POST /api/catalog/play` 上报一次播放统计（换线路与缓存命中不重复计，见 `catalogApi.ts` 的 `reportCatalogPlay`）。播放器里切换线路时 `components/player/hooks/useSourceSelection.ts` 对 `catalog-` 前缀的源直接用查询缓存里的 URL 换线（`getCatalogStreamSource`），不走 `/scrape/source`。片库未命中、网关挂了或条目没分集数据时完全回退到原抓取流程。注意：mwFetch 泛型经 ofetch 解析后实际为 any，回调参数需显式标注类型。
 
 ## 约定与注意事项
 

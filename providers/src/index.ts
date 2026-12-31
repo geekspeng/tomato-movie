@@ -16,6 +16,8 @@ export { NotFoundError } from '@/utils/errors';
 export { makeProviders } from '@/entrypoint/declare';
 export { buildProviders } from '@/entrypoint/builder';
 export { getBuiltinEmbeds, getBuiltinSources } from '@/entrypoint/providers';
+export { createMaccmsScraper } from '@/providers/sources/maccms';
+export type { MaccmsSourceConfig } from '@/providers/sources/maccms';
 export { makeStandardFetcher } from '@/fetchers/standardFetch';
 export { makeSimpleProxyFetcher } from '@/fetchers/simpleProxy';
 export { flags, targets } from '@/entrypoint/utils/targets';

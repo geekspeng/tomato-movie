@@ -25,10 +25,18 @@ services:
       - "80:80"
     restart: unless-stopped
 
-  # proxy:
+  # gateway（CORS 代理 + 服务端抓取 + 片库索引，需要 node:sqlite，node:20-alpine 不含则换 node:22+ 镜像）:
   #   build:
   #     context: .
-  #     dockerfile: proxy/Dockerfile
+  #     dockerfile: gateway/Dockerfile
   #   ports:
   #     - "3000:3000"
+  #   environment:
+  #     GATEWAY_SOURCES: "ffzy|Feifan (ffzy)|https://api.ffzyapi.com/api.php/provide/vod/"
+  #     TMDB_READ_API_KEY: ""
+  #   volumes:
+  #     - catalog-data:/app/.data
   #   restart: unless-stopped
+
+# volumes:
+#   catalog-data:

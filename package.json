@@ -7,7 +7,10 @@
     "dev": "pnpm --filter @tomato-movie/providers build && pnpm --filter @tomato-movie/web dev",
     "build": "pnpm --filter @tomato-movie/providers build && pnpm --filter @tomato-movie/web build",
     "build:pwa": "pnpm --filter @tomato-movie/providers build && pnpm --filter @tomato-movie/web build:pwa",
-    "build:proxy": "pnpm --filter @tomato-movie/proxy build",
+    "build:proxy": "pnpm --filter @tomato-movie/providers build && pnpm --filter @tomato-movie/gateway build",
+    "dev:proxy": "pnpm --filter @tomato-movie/providers build && pnpm --filter @tomato-movie/gateway dev",
+    "build:gateway": "pnpm --filter @tomato-movie/providers build && pnpm --filter @tomato-movie/gateway build",
+    "dev:gateway": "pnpm --filter @tomato-movie/providers build && pnpm --filter @tomato-movie/gateway dev",
     "test": "pnpm --filter @tomato-movie/web test",
     "preinstall": "npx -y only-allow pnpm"
   },

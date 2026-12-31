@@ -30,22 +30,26 @@ export function setTokenHeader(
 
 export async function createTokenIfNeeded(
   event: H3Event<EventHandlerRequest>,
+  tokenOverride?: string | null,
 ): Promise<null | string> {
   if (!isTurnstileEnabled()) return null;
   if (!jwtSecret) return null;
-  const token = event.headers.get(tokenHeader);
+  const token = tokenOverride ?? event.headers.get(tokenHeader);
   if (!token) return null;
   if (!token.startsWith(turnstilePrefix)) return null;
 
   return await makeToken(getIp(event));
 }
 
-export async function isAllowedToMakeRequest(
+/**
+ * Validate a request token that was passed either through the `token` query
+ * parameter (SSE / EventSource) or the `X-Token` header.
+ */
+export async function isAllowedToMakeRequestWithToken(
+  token: null | string,
   event: H3Event<EventHandlerRequest>,
 ) {
   if (!isTurnstileEnabled()) return true;
-
-  const token = event.headers.get(tokenHeader);
   if (!token) return false;
   if (!jwtSecret || !turnstileSecret) return false;
 
@@ -87,4 +91,10 @@ export async function isAllowedToMakeRequest(
   }
 
   return false;
+}
+
+export async function isAllowedToMakeRequest(
+  event: H3Event<EventHandlerRequest>,
+) {
+  return await isAllowedToMakeRequestWithToken(event.headers.get(tokenHeader), event);
 }

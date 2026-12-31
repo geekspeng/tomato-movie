@@ -15,6 +15,46 @@ importers:
 
   .: {}
 
+  gateway:
+    dependencies:
+      '@tomato-movie/providers':
+        specifier: workspace:*
+        version: link:../providers
+      h3:
+        specifier: ^1.10.0
+        version: 1.15.11
+      jose:
+        specifier: ^5.2.0
+        version: 5.10.0
+      nitropack:
+        specifier: ^2.8.1
+        version: 2.14.0(acorn@8.19.2)(bare-buffer@3.7.4)(vite@5.4.21(@types/node@20.19.43)(terser@5.51.4))
+    devDependencies:
+      '@rollup/wasm-node':
+        specifier: ^4.9.4
+        version: 4.71.1
+      '@typescript-eslint/eslint-plugin':
+        specifier: ^6.7.0
+        version: 6.21.0(@typescript-eslint/parser@6.21.0(eslint@8.57.1)(typescript@5.5.4))(eslint@8.57.1)(typescript@5.5.4)
+      '@typescript-eslint/parser':
+        specifier: ^6.7.0
+        version: 6.21.0(eslint@8.57.1)(typescript@5.5.4)
+      eslint:
+        specifier: ^8.48.0
+        version: 8.57.1
+      eslint-config-airbnb-base:
+        specifier: ^15.0.0
+        version: 15.0.0(eslint-plugin-import@2.32.0)(eslint@8.57.1)
+      eslint-config-prettier:
+        specifier: ^9.0.0
+        version: 9.1.2(eslint@8.57.1)
+      eslint-import-resolver-typescript:
+        specifier: ^3.6.0
+        version: 3.10.1(eslint-plugin-import@2.32.0)(eslint@8.57.1)
+      eslint-plugin-prettier:
+        specifier: ^5.0.0
+        version: 5.5.7(@types/eslint@9.6.1)(eslint-config-prettier@9.1.2(eslint@8.57.1))(eslint@8.57.1)(prettier@3.10.3)
+
   providers:
     dependencies:
       cheerio:
@@ -135,43 +175,6 @@ importers:
       vitest:
         specifier: ^1.4.0
         version: 1.6.1(@types/node@20.19.43)(jsdom@23.2.0)(terser@5.51.4)
-
-  proxy:
-    dependencies:
-      h3:
-        specifier: ^1.10.0
-        version: 1.15.11
-      jose:
-        specifier: ^5.2.0
-        version: 5.10.0
-      nitropack:
-        specifier: ^2.8.1
-        version: 2.14.0(acorn@8.19.2)(bare-buffer@3.7.4)(vite@5.4.21(@types/node@20.19.43)(terser@5.51.4))
-    devDependencies:
-      '@rollup/wasm-node':
-        specifier: ^4.9.4
-        version: 4.71.1
-      '@typescript-eslint/eslint-plugin':
-        specifier: ^6.7.0
-        version: 6.21.0(@typescript-eslint/parser@6.21.0(eslint@8.57.1)(typescript@5.5.4))(eslint@8.57.1)(typescript@5.5.4)
-      '@typescript-eslint/parser':
-        specifier: ^6.7.0
-        version: 6.21.0(eslint@8.57.1)(typescript@5.5.4)
-      eslint:
-        specifier: ^8.48.0
-        version: 8.57.1
-      eslint-config-airbnb-base:
-        specifier: ^15.0.0
-        version: 15.0.0(eslint-plugin-import@2.32.0)(eslint@8.57.1)
-      eslint-config-prettier:
-        specifier: ^9.0.0
-        version: 9.1.2(eslint@8.57.1)
-      eslint-import-resolver-typescript:
-        specifier: ^3.6.0
-        version: 3.10.1(eslint-plugin-import@2.32.0)(eslint@8.57.1)
-      eslint-plugin-prettier:
-        specifier: ^5.0.0
-        version: 5.5.7(@types/eslint@9.6.1)(eslint-config-prettier@9.1.2(eslint@8.57.1))(eslint@8.57.1)(prettier@3.10.3)
 
   web:
     dependencies:

@@ -107,6 +107,11 @@
     "bookmarks": {
       "sectionTitle": "Bookmarks"
     },
+    "catalog": {
+      "recent": "Recently Updated",
+      "hot": "Trending",
+      "seeAll": "Browse library"
+    },
     "continueWatching": {
       "sectionTitle": "Continue Watching"
     },
@@ -138,6 +143,32 @@
         "extra": ["Tired? I hear The Exorcist is good."]
       }
     }
+  },
+  "library": {
+    "title": "Library",
+    "searchPlaceholder": "Search titles...",
+    "all": "All",
+    "area": "Region",
+    "year": "Year",
+    "type": {
+      "movie": "Movies",
+      "show": "Series",
+      "anime": "Anime",
+      "variety": "Variety"
+    },
+    "sort": {
+      "time": "Latest",
+      "score": "Rating",
+      "hits": "Popular"
+    },
+    "total": "{{total}} titles",
+    "loading": "Loading...",
+    "loadMore": "Load more",
+    "noMore": "No more results",
+    "empty": "Nothing found",
+    "failed": "Failed to load, try again",
+    "retry": "Retry",
+    "notConfigured": "Catalog is not configured. Set VITE_CATALOG_URL or a gateway address in your environment."
   },
   "media": {
     "episodeDisplay": "S{{season}} E{{episode}}",

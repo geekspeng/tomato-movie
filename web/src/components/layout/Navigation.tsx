@@ -1,4 +1,5 @@
 import classNames from "classnames";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { NoUserAvatar, UserAvatar } from "@/components/Avatar";
@@ -6,6 +7,7 @@ import { IconPatch } from "@/components/buttons/IconPatch";
 import { Icons } from "@/components/Icon";
 import { LinksDropdown } from "@/components/LinksDropdown";
 import { Lightbar } from "@/components/utils/Lightbar";
+import { getCatalogUrl } from "@/backend/helpers/catalogApi";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { BlurEllipsis } from "@/pages/layouts/SubPageLayout";
 import { conf } from "@/setup/config";
@@ -22,6 +24,8 @@ export interface NavigationProps {
 export function Navigation(props: NavigationProps) {
   const bannerHeight = useBannerSize();
   const { loggedIn } = useAuth();
+  const { t } = useTranslation();
+  const catalogEnabled = !!getCatalogUrl();
 
   return (
     <>
@@ -73,6 +77,13 @@ export function Navigation(props: NavigationProps) {
               <Link className="block tabbable rounded-full text-xs ssm:text-base" to="/">
                 <BrandPill clickable />
               </Link>
+              {catalogEnabled ? (
+                <Link
+                  to="/library"
+                  className="tabbable rounded-full px-3 py-1.5 text-xs ssm:text-sm font-semibold text-white hover:bg-white/10">
+                  {t("library.title")}
+                </Link>
+              ) : null}
               <a href={conf().DISCORD_LINK} target="_blank" rel="noreferrer" className="text-xl text-white tabbable rounded-full">
                 <IconPatch icon={Icons.DISCORD} clickable downsized />
               </a>

@@ -21,3 +21,6 @@ stats.html
 *.log
 .eslintcache
 .vite/
+
+# gateway catalog 数据库
+.data/

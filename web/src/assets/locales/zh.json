@@ -107,6 +107,11 @@
     "bookmarks": {
       "sectionTitle": "书签"
     },
+    "catalog": {
+      "recent": "最近更新",
+      "hot": "热门热播",
+      "seeAll": "进入片库"
+    },
     "continueWatching": {
       "sectionTitle": "继续观看"
     },
@@ -138,6 +143,32 @@
         "extra": ["累了？我听说《驱魔人》不错。"]
       }
     }
+  },
+  "library": {
+    "title": "片库",
+    "searchPlaceholder": "搜索片名…",
+    "all": "全部",
+    "area": "地区",
+    "year": "年份",
+    "type": {
+      "movie": "电影",
+      "show": "剧集",
+      "anime": "动漫",
+      "variety": "综艺"
+    },
+    "sort": {
+      "time": "最新",
+      "score": "评分",
+      "hits": "人气"
+    },
+    "total": "共 {{total}} 条",
+    "loading": "加载中…",
+    "loadMore": "加载更多",
+    "noMore": "没有更多了",
+    "empty": "没有找到相关内容",
+    "failed": "加载失败，请重试",
+    "retry": "重试",
+    "notConfigured": "片库未配置，请在环境变量中设置 VITE_CATALOG_URL 或网关地址"
   },
   "media": {
     "episodeDisplay": "第{{season}}季 第{{episode}}集",

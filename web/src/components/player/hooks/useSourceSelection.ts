@@ -3,6 +3,7 @@ import { useAsyncFn } from "react-use";
 
 import { isExtensionActiveCached } from "@/backend/extension/messaging";
 import { prepareStream } from "@/backend/extension/streams";
+import { getCatalogStreamSource } from "@/backend/helpers/catalogApi";
 import { connectServerSideEvents, makeProviderUrl } from "@/backend/helpers/providerApi";
 import { scrapeSourceOutputToProviderMetric, useReportProviders } from "@/backend/helpers/report";
 import { getLoadbalancedProviderApiUrl } from "@/backend/providers/fetchers";
@@ -70,6 +71,17 @@ export function useSourceScraping(sourceId: string | null, routerId: string) {
 
   const [request, run] = useAsyncFn(async () => {
     if (!sourceId || !meta) return null;
+
+    // 片库直连伪源：直接用查询缓存里的 m3u8 换线，不走抓取
+    const catalogSource = getCatalogStreamSource(sourceId);
+    if (catalogSource) {
+      setSourceId(sourceId);
+      setCaption(null);
+      setSource({ type: "hls", url: catalogSource.url }, [], progress);
+      router.close();
+      return null;
+    }
+
     const scrapeMedia = metaToScrapeMedia(meta);
     const providerApiUrl = getLoadbalancedProviderApiUrl();
 
