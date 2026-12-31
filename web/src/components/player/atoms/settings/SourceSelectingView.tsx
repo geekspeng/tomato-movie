@@ -85,6 +85,19 @@ export function EmbedSelectionView({ sourceId, id }: EmbedSelectionViewProps) {
   );
 }
 
+/** 片库直连线路：点击原地切换，不跳转 embeds 页；条目自带加载/失败反馈 */
+function CatalogLineOption(props: { id: string; name: string; routerId: string; selected: boolean; onChoose?: (id: string) => void }) {
+  const { run, loading, errored } = useSourceScraping(props.id, props.routerId);
+  return (
+    <SelectableLink loading={loading} error={errored} selected={props.selected} onClick={() => {
+      props.onChoose?.(props.id);
+      run();
+    }}>
+      {props.name}
+    </SelectableLink>
+  );
+}
+
 export function SourceSelectionView({ id, onChoose }: SourceSelectionViewProps) {
   const { t } = useTranslation();
   const router = useOverlayRouter(id);
@@ -101,17 +114,21 @@ export function SourceSelectionView({ id, onChoose }: SourceSelectionViewProps) 
     <>
       <Menu.BackLink onClick={() => router.navigate("/")}>{t("player.menus.sources.title")}</Menu.BackLink>
       <Menu.Section className="pb-4">
-        {sources.map((v) => (
-          <SelectableLink
-            key={v.id}
-            onClick={() => {
-              onChoose?.(v.id);
-              router.navigate("/source/embeds");
-            }}
-            selected={v.id === currentSourceId}>
-            {v.name}
-          </SelectableLink>
-        ))}
+        {sources.map((v) =>
+          v.id.startsWith("catalog-") ? (
+            <CatalogLineOption key={v.id} id={v.id} name={v.name} routerId={id} selected={v.id === currentSourceId} onChoose={onChoose} />
+          ) : (
+            <SelectableLink
+              key={v.id}
+              onClick={() => {
+                onChoose?.(v.id);
+                router.navigate("/source/embeds");
+              }}
+              selected={v.id === currentSourceId}>
+              {v.name}
+            </SelectableLink>
+          ),
+        )}
       </Menu.Section>
     </>
   );

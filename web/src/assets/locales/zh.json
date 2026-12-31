@@ -339,7 +339,10 @@
           "title": "没有流"
         },
         "title": "视频源",
-        "unknownOption": "未知"
+        "unknownOption": "未知",
+        "switched": "已切换到",
+        "switchFailed": "切换失败",
+        "switchReverted": "新线路播放失败，已回退到原线路"
       },
       "subtitles": {
         "customChoice": "拖入或上传文件",

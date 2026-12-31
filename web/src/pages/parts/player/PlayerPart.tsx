@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 
 import { BrandPill } from "@/components/layout/BrandPill";
 import { Player } from "@/components/player";
+import { useSourceErrorRevert } from "@/components/player/hooks/useSourceSelection";
 import { useShouldShowControls } from "@/components/player/hooks/useShouldShowControls";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { PlayerMeta, playerStatus } from "@/stores/player/slices/source";
@@ -19,6 +20,7 @@ export function PlayerPart(props: PlayerPartProps) {
   const status = usePlayerStore((s) => s.status);
   const { isMobile } = useIsMobile();
   const isLoading = usePlayerStore((s) => s.mediaPlaying.isLoading);
+  useSourceErrorRevert();
 
   return (
     <Player.Container onLoad={props.onLoad} showingControls={showTargets}>
@@ -120,6 +122,7 @@ export function PlayerPart(props: PlayerPartProps) {
       </Player.BottomControls>
 
       <Player.VolumeChangedPopout />
+      <Player.SourceSwitchToast />
 
       <Player.NextEpisodeButton controlsShowing={showTargets} onChange={props.onMetaChange} />
     </Player.Container>

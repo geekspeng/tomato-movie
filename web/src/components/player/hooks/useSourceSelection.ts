@@ -1,4 +1,6 @@
 import { EmbedOutput, NotFoundError, SourcererOutput } from "@tomato-movie/providers";
+import { t } from "i18next";
+import { useEffect, useRef } from "react";
 import { useAsyncFn } from "react-use";
 
 import { isExtensionActiveCached } from "@/backend/extension/messaging";
@@ -8,10 +10,11 @@ import { connectServerSideEvents, makeProviderUrl } from "@/backend/helpers/prov
 import { scrapeSourceOutputToProviderMetric, useReportProviders } from "@/backend/helpers/report";
 import { getLoadbalancedProviderApiUrl } from "@/backend/providers/fetchers";
 import { getProviders } from "@/backend/providers/providers";
+import { consumeSourceSwitchRevert, notifySourceSwitch, recordSourceSwitch } from "@/components/player/atoms/SourceSwitchToast";
 import { convertProviderCaption } from "@/components/player/utils/captions";
 import { convertRunoutputToSource } from "@/components/player/utils/convertRunoutputToSource";
 import { useOverlayRouter } from "@/hooks/useOverlayRouter";
-import { metaToScrapeMedia } from "@/stores/player/slices/source";
+import { metaToScrapeMedia, playerStatus } from "@/stores/player/slices/source";
 import { usePlayerStore } from "@/stores/player/store";
 
 export function useEmbedScraping(routerId: string, sourceId: string, url: string, embedId: string) {
@@ -73,11 +76,18 @@ export function useSourceScraping(sourceId: string | null, routerId: string) {
     if (!sourceId || !meta) return null;
 
     // 片库直连伪源：直接用查询缓存里的 m3u8 换线，不走抓取
-    const catalogSource = getCatalogStreamSource(sourceId);
-    if (catalogSource) {
+    if (sourceId.startsWith("catalog-")) {
+      const catalogSource = getCatalogStreamSource(sourceId);
+      if (!catalogSource) {
+        notifySourceSwitch(t("player.menus.sources.switchFailed"), false);
+        throw new Error("catalog line is not cached");
+      }
+      const snapshot = usePlayerStore.getState();
       setSourceId(sourceId);
       setCaption(null);
       setSource({ type: "hls", url: catalogSource.url }, [], progress);
+      recordSourceSwitch({ sourceId: snapshot.sourceId, source: snapshot.source });
+      notifySourceSwitch(`${t("player.menus.sources.switched")} ${catalogSource.name}`, true);
       router.close();
       return null;
     }
@@ -156,4 +166,27 @@ export function useSourceScraping(sourceId: string | null, routerId: string) {
     notfound: !!(request.error instanceof NotFoundError),
     errored: !!request.error,
   };
+}
+
+/**
+ * 线路直切后的播放错误自动回退：新线路 30s 内播放出错就恢复切换前的源并提示。
+ */
+export function useSourceErrorRevert() {
+  const status = usePlayerStore((s) => s.status);
+  const setSource = usePlayerStore((s) => s.setSource);
+  const setSourceId = usePlayerStore((s) => s.setSourceId);
+  const lastStatus = useRef(status);
+
+  useEffect(() => {
+    const wasError = lastStatus.current === playerStatus.PLAYBACK_ERROR;
+    lastStatus.current = status;
+    if (status !== playerStatus.PLAYBACK_ERROR || wasError) return;
+
+    const prev = consumeSourceSwitchRevert();
+    if (!prev?.source) return;
+    const progress = usePlayerStore.getState().progress.time;
+    setSourceId(prev.sourceId);
+    setSource(prev.source as Parameters<typeof setSource>[0], [], progress);
+    notifySourceSwitch(t("player.menus.sources.switchReverted"), false);
+  }, [status, setSource, setSourceId]);
 }

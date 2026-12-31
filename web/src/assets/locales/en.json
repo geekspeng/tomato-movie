@@ -340,7 +340,10 @@
           "title": "No stream"
         },
         "title": "Sources",
-        "unknownOption": "Unknown"
+        "unknownOption": "Unknown",
+        "switched": "Switched to",
+        "switchFailed": "Switch failed",
+        "switchReverted": "New source failed to play, reverted to the previous one"
       },
       "subtitles": {
         "customChoice": "Drop or upload file",
