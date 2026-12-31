@@ -13,7 +13,7 @@ services:
         CORS_PROXY_URL: "${CORS_PROXY_URL}"
         HAS_ONBOARDING: "false"
     ports:
-      - "80:80"
+      - "${WEB_PORT:-80}:80"
     restart: unless-stopped
 
   # CORS 代理 + 服务端抓取 + 片库索引（node:sqlite 需要 Node >= 22.5）
@@ -22,7 +22,7 @@ services:
       context: .
       dockerfile: gateway/Dockerfile
     ports:
-      - "3000:3000"
+      - "${GATEWAY_PORT:-3000}:3000"
     environment:
       TMDB_READ_API_KEY: "${TMDB_READ_API_KEY}"
       CATALOG_ADMIN_TOKEN: "${CATALOG_ADMIN_TOKEN}"
