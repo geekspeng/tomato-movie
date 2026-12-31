@@ -10,7 +10,8 @@ import { usePlayerStore } from "@/stores/player/store";
 
 export interface PlayerPartProps {
   children?: ReactNode;
-  backUrl: string;
+  /** 保留兼容旧调用，但返回按钮已移除（用浏览器返回/手机滑动手势） */
+  backUrl?: string;
   onLoad?: () => void;
   onMetaChange?: (meta: PlayerMeta) => void;
 }
@@ -50,8 +51,6 @@ export function PlayerPart(props: PlayerPartProps) {
       <Player.TopControls show={showTargets}>
         <div className="grid grid-cols-[1fr,auto] xl:grid-cols-3 items-center">
           <div className="flex space-x-3 items-center">
-            <Player.BackLink url={props.backUrl} />
-            <span className="text mx-3 text-type-secondary">/</span>
             <Player.Title />
             <Player.BookmarkButton />
           </div>

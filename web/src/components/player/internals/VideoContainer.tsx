@@ -89,7 +89,7 @@ function VideoElement() {
     subtitleTrack = <track label="TomatoMovie" kind="subtitles" srcLang={language} src={trackObjectUrl} default />;
 
   return (
-    <video className="absolute inset-0 w-full h-screen bg-black" autoPlay playsInline ref={videoEl}>
+    <video className="absolute inset-0 h-full w-full bg-black" autoPlay playsInline ref={videoEl}>
       {subtitleTrack}
     </video>
   );

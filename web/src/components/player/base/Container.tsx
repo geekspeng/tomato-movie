@@ -69,7 +69,7 @@ function BaseContainer(props: { children?: ReactNode }) {
   return (
     <div ref={containerEl}>
       <OverlayDisplay>
-        <div className="h-screen select-none">{props.children}</div>
+        <div className="h-full select-none">{props.children}</div>
       </OverlayDisplay>
     </div>
   );
@@ -82,7 +82,7 @@ export function Container(props: PlayerProps) {
   }, []);
 
   return (
-    <div className="relative">
+    <div className="relative h-full w-full">
       <BaseContainer>
         <MetaReporter />
         <ThumbnailScraper />
@@ -91,7 +91,7 @@ export function Container(props: PlayerProps) {
         <ProgressSaver />
         <KeyboardEvents />
         <MediaSession />
-        <div className="relative h-screen overflow-hidden">
+        <div className="relative h-full overflow-hidden">
           <VideoClickTarget showingControls={props.showingControls} />
           <HeadUpdater />
           {props.children}

@@ -223,3 +223,8 @@ export function reportCatalogPlay(tmdbId: string): void {
 export function getCatalogStreamSource(sourceId: string): CatalogStreamSource | null {
   return lastCatalogLookup?.sources.find((s) => s.sourceId === sourceId) ?? null;
 }
+
+/** 取回当前查询的全部片库直连线路（播放页下方线路条用） */
+export function getCatalogStreamSources(): CatalogStreamSource[] {
+  return lastCatalogLookup?.sources ?? [];
+}

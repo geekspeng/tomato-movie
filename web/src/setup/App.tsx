@@ -21,7 +21,7 @@ const DeveloperPage = lazy(() => import("@/pages/DeveloperPage"));
 const TestView = lazy(() => import("@/pages/developer/TestView"));
 const LibraryPage = lazy(() => import("@/pages/LibraryPage"));
 const HistoryPage = lazy(() => import("@/pages/HistoryPage"));
-const DetailPage = lazy(() => import("@/pages/DetailPage"));
+const CalendarPage = lazy(() => import("@/pages/CalendarPage"));
 const PlayerView = lazyWithPreload(() => import("@/pages/PlayerView"));
 const SettingsPage = lazyWithPreload(() => import("@/pages/Settings"));
 
@@ -129,10 +129,10 @@ function App() {
           }
         />
         <Route
-          path="/detail/:media"
+          path="/calendar"
           element={
             <Suspense fallback={null}>
-              <DetailPage />
+              <CalendarPage />
             </Suspense>
           }
         />

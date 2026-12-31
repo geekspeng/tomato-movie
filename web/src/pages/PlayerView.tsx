@@ -14,7 +14,7 @@ import { PlaybackErrorPart } from "@/pages/parts/player/PlaybackErrorPart";
 import { PlayerPart } from "@/pages/parts/player/PlayerPart";
 import { ScrapeErrorPart } from "@/pages/parts/player/ScrapeErrorPart";
 import { ScrapingPart } from "@/pages/parts/player/ScrapingPart";
-import { useLastNonPlayerLink } from "@/stores/history";
+import { PlayPagePanel } from "@/pages/parts/player/PlayPagePanel";
 import { PlayerMeta, playerStatus } from "@/stores/player/slices/source";
 import { needsOnboarding } from "@/utils/onboarding";
 import { parseTimestamp } from "@/utils/timestamp";
@@ -33,7 +33,6 @@ export function RealPlayerView() {
   const [startAtParam] = useQueryParam("t");
   const { status, playMedia, reset, setScrapeNotFound, shouldStartFromBeginning, setShouldStartFromBeginning } = usePlayer();
   const { setPlayerMeta, scrapeMedia } = usePlayerMeta();
-  const backUrl = useLastNonPlayerLink();
 
   const paramsData = JSON.stringify({
     media: params.media,
@@ -75,24 +74,34 @@ export function RealPlayerView() {
   );
 
   return (
-    <PlayerPart backUrl={backUrl} onMetaChange={metaChange}>
-      {status === playerStatus.IDLE ? <MetaPart onGetMeta={setPlayerMeta} /> : null}
-      {status === playerStatus.SCRAPING && scrapeMedia ? (
-        <ScrapingPart
-          media={scrapeMedia}
-          onResult={(sources, sourceOrder) => {
-            setErrorData({
-              sourceOrder,
-              sources,
-            });
-            setScrapeNotFound();
-          }}
-          onGetStream={playAfterScrape}
-        />
-      ) : null}
-      {status === playerStatus.SCRAPE_NOT_FOUND && errorData ? <ScrapeErrorPart data={errorData} /> : null}
-      {status === playerStatus.PLAYBACK_ERROR ? <PlaybackErrorPart /> : null}
-    </PlayerPart>
+    <div className="min-h-screen bg-background-main">
+      {/* 播放器区：主流视频网站式顶部 16:9 区块（高度随视口收敛），下方为信息面板 */}
+      <div className="h-[min(56.25vw,80vh)] min-h-[220px] w-full bg-black">
+        <PlayerPart onMetaChange={metaChange}>
+          {status === playerStatus.IDLE ? <MetaPart onGetMeta={setPlayerMeta} /> : null}
+          {status === playerStatus.SCRAPING && scrapeMedia ? (
+            <ScrapingPart
+              media={scrapeMedia}
+              onResult={(sources, sourceOrder) => {
+                setErrorData({
+                  sourceOrder,
+                  sources,
+                });
+                setScrapeNotFound();
+              }}
+              onGetStream={playAfterScrape}
+            />
+          ) : null}
+          {status === playerStatus.SCRAPE_NOT_FOUND && errorData ? <ScrapeErrorPart data={errorData} /> : null}
+          {status === playerStatus.PLAYBACK_ERROR ? <PlaybackErrorPart /> : null}
+        </PlayerPart>
+      </div>
+
+      {/* 下方面板：标题/线路/选集/简介（仅在拿到元信息后展示） */}
+      <div className="mx-auto max-w-full w-[1520px] px-4 pt-4 sm:px-10">
+        <PlayPagePanel onMetaChange={metaChange} />
+      </div>
+    </div>
   );
 }
 

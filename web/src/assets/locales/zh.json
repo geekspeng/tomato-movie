@@ -445,7 +445,9 @@
     },
     "pipLabel": "画中画",
     "fullscreenLabel": "全屏",
-    "exitFullscreenLabel": "退出全屏"
+    "exitFullscreenLabel": "退出全屏",
+    "infoButton": "查看详情",
+    "linesLabel": "播放线路"
   },
   "screens": {
     "dmca": {
@@ -603,11 +605,25 @@
   "nav": {
     "home": "首页",
     "history": "观看记录",
-    "settings": "设置"
+    "settings": "设置",
+    "calendar": "追剧",
+    "searchPlaceholder": "输入片名关键词搜索"
   },
   "history": {
     "title": "观看记录",
     "empty": "还没有观看记录",
     "localOnly": "观看记录仅保存在本浏览器中"
+  },
+  "calendar": {
+    "title": "追剧日历",
+    "subtitle": "收藏的剧集近期更新日程（近3天 ~ 未来10天）",
+    "today": "今天 · {{date}}日 {{weekday}}",
+    "day": "{{month}}月{{date}}日 {{weekday}}",
+    "updated": "已更新",
+    "upcoming": "待更新",
+    "episode": "第{{season}}季 第{{episode}}集",
+    "empty": "近两周内追的剧没有更新安排",
+    "noFollowing": "还没有收藏剧集，去片库收藏想追的剧吧",
+    "loadFailed": "日程加载失败，请稍后重试"
   }
 }

@@ -11,6 +11,7 @@ import {
   getCatalogUrl,
 } from "@/backend/helpers/catalogApi";
 import type { CatalogListItem } from "@/backend/helpers/catalogApi";
+import { mediaItemToId } from "@/backend/metadata/tmdb";
 import { CatalogHeroCarousel } from "@/pages/parts/home/CatalogHeroCarousel";
 import { CatalogCard, CatalogGrid } from "@/components/media/CatalogCard";
 import { Icon, Icons } from "@/components/Icon";
@@ -81,7 +82,9 @@ function RankList(props: { title: string; items: CatalogListItem[] }) {
             return (
               <li key={item.id} className="mb-0.5">
                 {media ? (
-                  <Link to={`/detail/${encodeURIComponent(media.id)}`} className="block tabbable hover:bg-white/5">
+                  <Link
+                    to={`/media/${encodeURIComponent(mediaItemToId(media))}`}
+                    className="block tabbable hover:bg-white/5">
                     {row}
                   </Link>
                 ) : (

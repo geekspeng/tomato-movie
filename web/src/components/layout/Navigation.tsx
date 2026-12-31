@@ -1,12 +1,11 @@
 import classNames from "classnames";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
-import { NoUserAvatar, UserAvatar } from "@/components/Avatar";
-import { LinksDropdown } from "@/components/LinksDropdown";
 import { Lightbar } from "@/components/utils/Lightbar";
 import { getCatalogUrl } from "@/backend/helpers/catalogApi";
-import { useAuth } from "@/hooks/auth/useAuth";
+import { Icon, Icons } from "@/components/Icon";
 import { BlurEllipsis } from "@/pages/layouts/SubPageLayout";
 import { useBannerSize } from "@/stores/banner";
 
@@ -18,23 +17,30 @@ export interface NavigationProps {
   doBackground?: boolean;
 }
 
+/**
+ * vidhub 式两行导航（所有视口一致，无头像菜单）：
+ * 第一行：品牌 + 搜索框 + 观看记录 + 设置
+ * 第二行：首页 + 电影/剧集/动漫/综艺（分类直达片库筛选）
+ */
 export function Navigation(props: NavigationProps) {
   const bannerHeight = useBannerSize();
-  const { loggedIn } = useAuth();
   const { t } = useTranslation();
   const location = useLocation();
+  const navigate = useNavigate();
   const catalogEnabled = !!getCatalogUrl();
+  const [searchText, setSearchText] = useState("");
 
-  // vidhub 式平铺导航：分类直达片库筛选；观看记录读浏览器本地进度；设置收尾。
-  // 手机宽度有限：首页 + 观看记录常显，分类和设置仅在 md+ 展示（其余收进头像菜单）。
-  const navItems: Array<{ to: string; label: string; end?: boolean; mobile: boolean; catalog?: boolean }> = [
-    { to: "/", label: t("nav.home"), end: true, mobile: true },
-    { to: "/library?type=movie", label: t("library.type.movie"), mobile: false, catalog: true },
-    { to: "/library?type=show", label: t("library.type.show"), mobile: false, catalog: true },
-    { to: "/library?type=anime", label: t("library.type.anime"), mobile: false, catalog: true },
-    { to: "/library?type=variety", label: t("library.type.variety"), mobile: false, catalog: true },
-    { to: "/history", label: t("nav.history"), mobile: true },
-    { to: "/settings", label: t("nav.settings"), mobile: false },
+  const categoryItems = [
+    { to: "/", label: t("nav.home"), end: true },
+    ...(catalogEnabled
+      ? [
+          { to: "/library?type=movie", label: t("library.type.movie") },
+          { to: "/library?type=show", label: t("library.type.show") },
+          { to: "/library?type=anime", label: t("library.type.anime") },
+          { to: "/library?type=variety", label: t("library.type.variety") },
+        ]
+      : []),
+    { to: "/calendar", label: t("nav.calendar") },
   ];
 
   // 手动计算高亮：/library?type=X 需要同时匹配路径和 type 参数（NavLink 做不到）
@@ -44,7 +50,21 @@ export function Navigation(props: NavigationProps) {
     if (path === "/library" && query) {
       return new URLSearchParams(location.search).get("type") === new URLSearchParams(query).get("type");
     }
-    return end ? true : true;
+    return true;
+  };
+
+  const linkClass = (active: boolean, extra?: string) =>
+    classNames(
+      "tabbable whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold transition-colors",
+      active ? "bg-white/15 text-white" : "text-white/80 hover:bg-white/10 hover:text-white",
+      extra,
+    );
+
+  const submitSearch = () => {
+    const query = searchText.trim();
+    if (!query) return;
+    navigate(`/browse/${encodeURIComponent(query)}`);
+    setSearchText("");
   };
 
   return (
@@ -70,7 +90,7 @@ export function Navigation(props: NavigationProps) {
         }}>
         <div
           className={classNames(
-            "fixed left-0 right-0 h-20 flex items-center",
+            "fixed left-0 right-0 h-28 flex items-start",
             props.doBackground ? "bg-background-main border-b border-utils-divider border-opacity-50" : null,
           )}>
           {props.doBackground ? (
@@ -78,8 +98,8 @@ export function Navigation(props: NavigationProps) {
               <BlurEllipsis positionClass="absolute" />
             </div>
           ) : null}
-          <div className="opacity-0 absolute inset-0 block h-20 pointer-events-auto" />
-          <div className={`${props.bg ? "opacity-100" : "opacity-0"} absolute inset-0 block h-24 bg-background-main transition-opacity duration-300`}>
+          <div className="opacity-0 absolute inset-0 block h-28 pointer-events-auto" />
+          <div className={`${props.bg ? "opacity-100" : "opacity-0"} absolute inset-0 block h-28 bg-background-main transition-opacity duration-300`}>
             <div className="absolute -bottom-24 h-24 w-full bg-gradient-to-b from-background-main to-transparent" />
           </div>
         </div>
@@ -91,54 +111,40 @@ export function Navigation(props: NavigationProps) {
         style={{
           top: `${bannerHeight}px`,
         }}>
-        <div className={classNames("fixed left-0 right-0 flex items-center")}>
-          <div className="px-4 py-5 ssm:px-7 relative z-[60] flex flex-1 items-center justify-between">
-            <div className="flex min-w-0 items-center space-x-1.5 ssm:space-x-2 pointer-events-auto">
-              <Link className="block tabbable flex-shrink-0 rounded-full text-xs ssm:text-base" to="/">
-                <BrandPill clickable />
-              </Link>
-              {catalogEnabled ? (
-                <nav className="flex min-w-0 items-center gap-0.5 ssm:gap-1">
-                  {navItems.map((entry) => (
-                    <Link
-                      key={entry.to}
-                      to={entry.to}
-                      className={classNames(
-                        "tabbable whitespace-nowrap rounded-full px-2 py-1.5 ssm:px-3 text-xs ssm:text-sm font-semibold transition-colors",
-                        entry.mobile ? "inline-block" : "hidden md:inline-block",
-                        isItemActive(entry.to, entry.end)
-                          ? "bg-white/15 text-white"
-                          : "text-white/80 hover:bg-white/10 hover:text-white",
-                      )}>
-                      {entry.label}
-                    </Link>
-                  ))}
-                </nav>
-              ) : (
-                <nav className="flex min-w-0 items-center gap-1">
-                  <Link
-                    to="/"
-                    className={classNames(
-                      "tabbable whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold transition-colors",
-                      location.pathname === "/" ? "bg-white/15 text-white" : "text-white/80 hover:bg-white/10 hover:text-white",
-                    )}>
-                    {t("nav.home")}
-                  </Link>
-                  <Link
-                    to="/history"
-                    className={classNames(
-                      "tabbable whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold transition-colors",
-                      location.pathname === "/history" ? "bg-white/15 text-white" : "text-white/80 hover:bg-white/10 hover:text-white",
-                    )}>
-                    {t("nav.history")}
-                  </Link>
-                </nav>
-              )}
+        <div className="fixed left-0 right-0">
+          {/* 第一行：品牌 + 搜索 + 观看记录 + 设置 */}
+          <div className="px-4 ssm:px-7 pt-3 flex items-center gap-2 ssm:gap-4">
+            <Link className="block tabbable flex-shrink-0 rounded-full text-xs ssm:text-base" to="/">
+              <BrandPill clickable />
+            </Link>
+            <div className="pointer-events-auto relative min-w-0 flex-1 max-w-xl">
+              <input
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && submitSearch()}
+                placeholder={t("nav.searchPlaceholder")}
+                className="w-full rounded-full border border-white/15 bg-white/10 py-1.5 pl-9 pr-3 text-sm text-white placeholder-white/50 outline-none transition-colors focus:border-white/30"
+              />
+              <Icon icon={Icons.SEARCH} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/60" />
             </div>
-            <div className="relative pointer-events-auto flex-shrink-0 pl-2">
-              <LinksDropdown>{loggedIn ? <UserAvatar withName /> : <NoUserAvatar />}</LinksDropdown>
+            <div className="pointer-events-auto flex flex-shrink-0 items-center gap-0.5 ssm:gap-1">
+              <Link to="/history" className={linkClass(location.pathname === "/history")}>
+                {t("nav.history")}
+              </Link>
+              <Link to="/settings" className={classNames(linkClass(location.pathname === "/settings"), "hidden ssm:inline-block")}>
+                {t("nav.settings")}
+              </Link>
             </div>
           </div>
+
+          {/* 第二行：首页 + 分类 */}
+          <nav className="pointer-events-auto mt-1 flex items-center gap-0.5 ssm:gap-1 overflow-x-auto px-4 pb-2 ssm:px-7 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {categoryItems.map((entry) => (
+              <Link key={entry.to} to={entry.to} className={linkClass(isItemActive(entry.to, entry.end))}>
+                {entry.label}
+              </Link>
+            ))}
+          </nav>
         </div>
       </div>
     </>

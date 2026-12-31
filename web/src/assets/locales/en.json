@@ -447,7 +447,9 @@
     },
     "pipLabel": "PiP",
     "fullscreenLabel": "Fullscreen",
-    "exitFullscreenLabel": "Exit fullscreen"
+    "exitFullscreenLabel": "Exit fullscreen",
+    "infoButton": "Details",
+    "linesLabel": "Sources"
   },
   "screens": {
     "dmca": {
@@ -605,11 +607,25 @@
   "nav": {
     "home": "Home",
     "history": "History",
-    "settings": "Settings"
+    "settings": "Settings",
+    "calendar": "Calendar",
+    "searchPlaceholder": "Search titles..."
   },
   "history": {
     "title": "Watch History",
     "empty": "No watch history yet",
     "localOnly": "Watch history is stored only in this browser"
+  },
+  "calendar": {
+    "title": "Calendar",
+    "subtitle": "Upcoming air dates for bookmarked shows (past 3 ~ next 10 days)",
+    "today": "Today · {{date}} {{weekday}}",
+    "day": "{{month}}/{{date}} {{weekday}}",
+    "updated": "Aired",
+    "upcoming": "Upcoming",
+    "episode": "S{{season}} E{{episode}}",
+    "empty": "No air dates for your shows in the next two weeks",
+    "noFollowing": "No bookmarked shows yet — bookmark shows to see their schedule here",
+    "loadFailed": "Failed to load schedule, please retry"
   }
 }

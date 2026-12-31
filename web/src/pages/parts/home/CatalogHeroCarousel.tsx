@@ -1,10 +1,11 @@
 import classNames from "classnames";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { catalogItemToMediaItem } from "@/backend/helpers/catalogApi";
 import type { CatalogListItem } from "@/backend/helpers/catalogApi";
+import { mediaItemToId } from "@/backend/metadata/tmdb";
 import { Icon, Icons } from "@/components/Icon";
 
 const SLIDE_COUNT = 5;
@@ -28,12 +29,25 @@ export function CatalogHeroCarousel(props: { items: CatalogListItem[] }) {
   }, [props.items]);
 
   const [index, setIndex] = useState(0);
+  const touchX = useRef<number | null>(null);
 
   useEffect(() => {
     if (slides.length < 2) return;
     const timer = window.setInterval(() => setIndex((i) => (i + 1) % slides.length), SLIDE_INTERVAL);
     return () => window.clearInterval(timer);
   }, [slides.length]);
+
+  // 触摸滑动切页：左滑下一张，右滑上一张
+  const onTouchStart = (e: React.TouchEvent) => {
+    touchX.current = e.touches[0].clientX;
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (touchX.current === null || slides.length < 2) return;
+    const dx = e.changedTouches[0].clientX - touchX.current;
+    touchX.current = null;
+    if (Math.abs(dx) < 40) return;
+    setIndex((i) => (dx < 0 ? (i + 1) % slides.length : (i - 1 + slides.length) % slides.length));
+  };
 
   if (slides.length === 0) return null;
   const active = slides[Math.min(index, slides.length - 1)];
@@ -72,7 +86,7 @@ export function CatalogHeroCarousel(props: { items: CatalogListItem[] }) {
             {active.remarks ? <p className="mb-3 text-xs text-white/70 sm:text-sm">{active.remarks}</p> : <div className="mb-3" />}
             {media ? (
               <Link
-                to={`/detail/${encodeURIComponent(media.id)}`}
+                to={`/media/${encodeURIComponent(mediaItemToId(media))}`}
                 className="tabbable inline-flex items-center gap-2 rounded-full bg-type-text px-5 py-2 text-sm font-bold text-background-main transition-transform hover:scale-105">
                 <Icon icon={Icons.PLAY} />
                 {t("home.catalog.playNow")}
