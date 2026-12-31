@@ -46,8 +46,10 @@ export function RealPlayerView() {
 
   const metaChange = useCallback(
     (meta: PlayerMeta) => {
-      if (meta?.type === "show") navigate(`/media/${params.media}/${meta.season?.tmdbId}/${meta.episode?.tmdbId}`);
-      else navigate(`/media/${params.media}`);
+      // replace：切集不新增历史记录，返回键始终回到进入播放器前的页面
+      if (meta?.type === "show")
+        navigate(`/media/${params.media}/${meta.season?.tmdbId}/${meta.episode?.tmdbId}`, { replace: true });
+      else navigate(`/media/${params.media}`, { replace: true });
     },
     [navigate, params],
   );

@@ -5,7 +5,6 @@ import { useAsync } from "react-use";
 
 import { getMetaFromId } from "@/backend/metadata/getmeta";
 import { MWMediaType, MWSeasonMeta } from "@/backend/metadata/types/mw";
-import { Icons } from "@/components/Icon";
 import { ProgressRing } from "@/components/layout/ProgressRing";
 import { OverlayAnchor } from "@/components/overlays/OverlayAnchor";
 import { Overlay } from "@/components/overlays/OverlayDisplay";
@@ -159,7 +158,7 @@ function EpisodesView({
   return (
     <Menu.CardWithScrollable>
       <Menu.BackLink onClick={goBack} rightSide={<span>{loadingState?.value?.season.title || t("player.menus.episodes.loadingTitle")}</span>}>
-      {t("player.menus.episodes.button")}
+        <span className="text-sm font-bold text-white">{t("player.menus.episodes.button")}</span>
       </Menu.BackLink>
       {content}
     </Menu.CardWithScrollable>
@@ -221,8 +220,8 @@ export function Episodes() {
 
   return (
     <OverlayAnchor id={router.id}>
-      <VideoPlayerButton onClick={() => router.open("/episodes")} icon={Icons.EPISODES}>
-        {t("player.menus.episodes.button")}
+      <VideoPlayerButton onClick={() => router.open("/episodes")} className="px-3">
+        <span className="text-sm font-bold text-white">{t("player.menus.episodes.button")}</span>
       </VideoPlayerButton>
     </OverlayAnchor>
   );

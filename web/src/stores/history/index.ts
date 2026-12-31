@@ -53,3 +53,21 @@ export function useLastNonPlayerLink() {
   }, [routes, location]);
   return lastNonPlayerLink;
 }
+
+/** 最近一个既不是播放器、也不是详情页的路由（详情页返回用，避免与播放器来回打转） */
+export function useLastNonPlayerAndDetailLink() {
+  const routes = useHistoryStore((s) => s.routes);
+  const location = useLocation();
+  return useMemo(() => {
+    const reversedRoutes = [...routes].reverse();
+    const route = reversedRoutes.find(
+      (v) =>
+        !v.path.startsWith("/media") &&
+        !v.path.startsWith("/detail") &&
+        location.pathname !== v.path &&
+        !v.path.startsWith("/s/") &&
+        !v.path.startsWith("/onboarding"),
+    );
+    return route?.path ?? "/";
+  }, [routes, location]);
+}

@@ -438,7 +438,10 @@
       "error": "Failed to verify your humanity. Please try again.",
       "title": "We need to verify that you're human.",
       "verifyingHumanity": "Verifying your humanity..."
-    }
+    },
+    "pipLabel": "PiP",
+    "fullscreenLabel": "Fullscreen",
+    "exitFullscreenLabel": "Exit fullscreen"
   },
   "screens": {
     "dmca": {

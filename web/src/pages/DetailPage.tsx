@@ -10,6 +10,7 @@ import { Button } from "@/components/buttons/Button";
 import { Icon, Icons } from "@/components/Icon";
 import { Loading } from "@/components/layout/Loading";
 import { DotList } from "@/components/text/DotList";
+import { useLastNonPlayerAndDetailLink } from "@/stores/history";
 
 type AnyDetails = TMDBMovieData | TMDBShowData;
 
@@ -25,6 +26,7 @@ function posterUrl(path: string | null, size: "w342" | "w780"): string | undefin
 export function DetailPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const backUrl = useLastNonPlayerAndDetailLink();
   const { media } = useParams();
   const decoded = useMemo(() => decodeTMDBId(media ?? ""), [media]);
 
@@ -88,7 +90,7 @@ export function DetailPage() {
   const backButton = (
     <button
       type="button"
-      onClick={() => navigate(-1)}
+      onClick={() => navigate(backUrl)}
       className="tabbable relative z-10 mx-8 mt-6 flex items-center gap-2 text-sm font-medium text-white/80 transition-colors hover:text-white">
       <Icon icon={Icons.ARROW_LEFT} />
       {t("detail.back")}
@@ -101,7 +103,7 @@ export function DetailPage() {
     `/media/${mediaParam}/${encodeURIComponent(String(seasonId))}/${encodeURIComponent(String(episodeId))}`;
 
   let content: ReactNode = null;
-  if (errored || !details) {
+  if (errored) {
     content = (
       <div className="flex flex-col items-center gap-4 py-32 text-type-dimmed">
         <Icon icon={Icons.WARNING} className="text-4xl" />
@@ -109,6 +111,13 @@ export function DetailPage() {
         <Button theme="secondary" onClick={() => window.location.reload()}>
           {t("detail.retry")}
         </Button>
+      </div>
+    );
+  } else if (!details) {
+    // 加载中：不显示错误 UI（此前会把加载中误显示成加载失败）
+    content = (
+      <div className="flex justify-center py-40">
+        <Loading />
       </div>
     );
   } else {
@@ -214,14 +223,14 @@ export function DetailPage() {
                   <Loading />
                 </div>
               ) : (
-                <div className="grid max-h-80 grid-cols-3 gap-2 overflow-y-auto pr-1 sm:grid-cols-4">
+                <div className="grid max-h-80 grid-cols-4 gap-2 overflow-y-auto pr-1 sm:grid-cols-6">
                   {(episodes ?? []).map((ep) => {
                     const seasonId = seasonsWithId.find((s) => s.season_number === seasonNumber)?.id;
                     if (!seasonId) return null;
                     return (
-                      <Link key={ep.id} to={episodeLink(seasonId, ep.id)}>
-                        <div className="tabbable rounded-lg bg-background-secondary px-3 py-2.5 text-center text-sm font-medium text-type-text transition-colors hover:bg-theme-primary hover:text-white">
-                          {t("detail.episodeNumber", { n: ep.episode_number })}
+                      <Link key={ep.id} to={episodeLink(seasonId, ep.id)} title={ep.title}>
+                        <div className="tabbable rounded-lg bg-background-secondary px-2 py-2 text-center text-sm font-medium text-type-text transition-colors hover:bg-theme-primary hover:text-white">
+                          {String(ep.episode_number).padStart(2, "0")}
                         </div>
                       </Link>
                     );

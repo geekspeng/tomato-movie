@@ -436,7 +436,10 @@
       "error": "验证失败。请重试。",
       "title": "我们需要验证您是不是人类。",
       "verifyingHumanity": "正在验证您是否为人类…"
-    }
+    },
+    "pipLabel": "画中画",
+    "fullscreenLabel": "全屏",
+    "exitFullscreenLabel": "退出全屏"
   },
   "screens": {
     "dmca": {
