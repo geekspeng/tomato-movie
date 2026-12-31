@@ -2,12 +2,17 @@ FROM node:20-alpine as build
 WORKDIR /app
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
+# 可选：国内构建传 NPM_CONFIG_REGISTRY=https://registry.npmmirror.com COREPACK_NPM_REGISTRY=https://registry.npmmirror.com
+ARG NPM_CONFIG_REGISTRY
+ENV NPM_CONFIG_REGISTRY=${NPM_CONFIG_REGISTRY}
+ARG COREPACK_NPM_REGISTRY
+ENV COREPACK_NPM_REGISTRY=${COREPACK_NPM_REGISTRY}
 RUN corepack enable
 
 # workspace manifests first for layer caching
 # 构建上下文必须是仓库根目录：docker build -f web/Dockerfile .
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY packages/providers/package.json packages/providers/
+COPY providers/package.json providers/
 COPY web/package.json web/
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
@@ -46,7 +51,7 @@ ENV VITE_TURNSTILE_KEY=${TURNSTILE_KEY}
 ENV VITE_ALLOW_AUTOPLAY=${ALLOW_AUTOPLAY}
 
 # build workspace dependency first
-COPY packages/providers packages/providers
+COPY providers providers
 RUN pnpm --filter @tomato-movie/providers build
 
 COPY web web

@@ -2,6 +2,11 @@
 FROM node:22-alpine as base
 WORKDIR /app
 
+# 可选：国内构建传 NPM_CONFIG_REGISTRY=https://registry.npmmirror.com COREPACK_NPM_REGISTRY=https://registry.npmmirror.com
+ARG NPM_CONFIG_REGISTRY
+ENV NPM_CONFIG_REGISTRY=${NPM_CONFIG_REGISTRY}
+ARG COREPACK_NPM_REGISTRY
+ENV COREPACK_NPM_REGISTRY=${COREPACK_NPM_REGISTRY}
 RUN corepack enable
 
 # Build layer
@@ -9,11 +14,14 @@ RUN corepack enable
 FROM base as build
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY providers/package.json providers/
+COPY web/package.json web/
 COPY gateway/package.json gateway/
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --filter @tomato-movie/gateway...
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
+COPY providers providers
 COPY gateway gateway
-RUN pnpm --filter @tomato-movie/gateway build
+RUN pnpm --filter @tomato-movie/providers build && pnpm --filter @tomato-movie/gateway build
 
 # Production layer
 FROM base as production
