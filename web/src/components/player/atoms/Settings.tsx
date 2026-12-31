@@ -12,11 +12,8 @@ import { useOverlayRouter } from "@/hooks/useOverlayRouter";
 import { usePlayerStore } from "@/stores/player/store";
 
 import { AudioView } from "./settings/AudioView";
-import { CaptionSettingsView } from "./settings/CaptionSettingsView";
-import { CaptionsView } from "./settings/CaptionsView";
 import { DownloadRoutes } from "./settings/Downloads";
 import { PlaybackSettingsView } from "./settings/PlaybackSettingsView";
-import { QualityView } from "./settings/QualityView";
 import { SettingsMenu } from "./settings/SettingsMenu";
 
 function SettingsOverlay({ id }: { id: string }) {
@@ -36,27 +33,12 @@ function SettingsOverlay({ id }: { id: string }) {
   return (
     <Overlay id={id}>
       <OverlayRouter id={id}>
-        <OverlayPage id={id} path="/" width={343} height={431}>
+        <OverlayPage id={id} path="/" width={343} height={300}>
           <SettingsMenu id={id} />
-        </OverlayPage>
-        <OverlayPage id={id} path="/quality" width={343} height={400}>
-          <Menu.Card>
-            <QualityView id={id} />
-          </Menu.Card>
         </OverlayPage>
         <OverlayPage id={id} path="/audio" width={343} height={431}>
           <Menu.Card>
             <AudioView id={id} />
-          </Menu.Card>
-        </OverlayPage>
-        <OverlayPage id={id} path="/captions" width={343} height={431}>
-          <Menu.CardWithScrollable>
-            <CaptionsView id={id} />
-          </Menu.CardWithScrollable>
-        </OverlayPage>
-        <OverlayPage id={id} path="/captions/settings" width={343} height={450}>
-          <Menu.Card>
-            <CaptionSettingsView id={id} />
           </Menu.Card>
         </OverlayPage>
         <OverlayPage id={id} path="/source" width={343} height={431}>
@@ -95,6 +77,16 @@ export function Settings() {
   return (
     <OverlayAnchor id={router.id}>
       <VideoPlayerButton onClick={() => router.open()} icon={Icons.GEAR} />
+    </OverlayAnchor>
+  );
+}
+
+/** 直达换源按钮：一键打开线路列表，省去 齿轮→视频源 两步 */
+export function SettingsSourceButton() {
+  const router = useOverlayRouter("settings");
+  return (
+    <OverlayAnchor id={router.id}>
+      <VideoPlayerButton onClick={() => router.open("/source")} icon={Icons.CLAPPER_BOARD} />
     </OverlayAnchor>
   );
 }
