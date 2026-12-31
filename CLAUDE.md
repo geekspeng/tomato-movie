@@ -8,10 +8,11 @@ TomatoMovie 是基于 movie-web 的中文定制版，以 pnpm workspace monorepo
 
 - `web` — 纯客户端 React SPA，用于观看电影和剧集。没有服务端，不做 SSR：元数据来自 TMDB，播放流由浏览器端从第三方资源站抓取（也可通过可选的 provider API 或浏览器扩展完成）。技术栈为 Vite、React 18、TypeScript（strict）、Zustand、Tailwind 和 i18next。
 - `providers` — 资源站抓取库 `@tomato-movie/providers`（vite lib 模式构建到 `lib/`），供 web 通过 `workspace:*` 依赖使用。**非凡源（ffzy）实现在这里**（`src/providers/sources/ffzy/`）。
+- `proxy` — CORS 代理 `@tomato-movie/proxy`（Nitro）。浏览器 JS 跨域读取第三方站响应要求对方返回 CORS 头，资源站 API 基本都不返回（含国内源如 ffzy），抓取请求必须经代理转发；播放流（m3u8，`CORS_ALLOWED`）由 hls.js 直连不走代理。可部署到 Cloudflare Workers（`wrangler.toml`）/ Node / Netlify Edge。
 
 定制点：默认/回退语言为 `zh`，链接指向 `FreeServiceSource`，构建时注入广告脚本（见下文"构建流程"）。
 
-账号后端与 CORS 代理不在本仓库：前端通过 `VITE_BACKEND_URL` / `VITE_CORS_PROXY_URL` 指向已部署实例（源码在 geekspeng 的 movie-web-backend / movie-web-proxy 独立仓库）。没有 backend 时前端游客模式可用，仅云同步不可用。
+账号后端不在本仓库（可选）：不配置 `VITE_BACKEND_URL` 时前端为游客模式，仅云同步/账号不可用。CORS 代理源码在本仓库 `proxy/`，部署后把实例地址填入 `VITE_CORS_PROXY_URL`（可逗号分隔多个做负载均衡；`|type=api;...|URL` 条目表示 provider API 服务端抓取，见 `web/src/utils/proxyUrls.ts`）。
 
 ## 命令
 
@@ -22,10 +23,11 @@ pnpm install        # 安装全部 workspace 依赖
 pnpm dev            # 前端开发服务器（自动先构建 providers）；vite-plugin-checker 以右上角浮层提示 TS 错误
 pnpm build          # 前端生产构建（先构建 providers），输出 web/dist/
 pnpm build:pwa      # 带 service worker 构建（VITE_PWA_ENABLED=true）
+pnpm build:proxy    # 构建代理（Nitro，Node 预设，输出 proxy/.output/）
 pnpm test           # 前端 Vitest（jsdom 环境，当前无测试文件，--passWithNoTests）；单文件：pnpm --filter @tomato-movie/web test <path>
 ```
 
-用 `pnpm --filter @tomato-movie/<web|providers> <script>` 直接操作单个项目。
+用 `pnpm --filter @tomato-movie/<web|providers|proxy> <script>` 直接操作单个项目。
 
 仓库当前没有可用的 ESLint 配置或 lint 脚本（web 的 lint workflow 已被注释）。格式化使用 Prettier：`npx prettier --write <file>`（printWidth 160、`bracketSameLine`、分号、箭头函数参数始终加括号）。
 
@@ -96,7 +98,7 @@ pnpm test           # 前端 Vitest（jsdom 环境，当前无测试文件，--p
 
 ## 部署
 
-web 的 Dockerfile 以**仓库根目录**为构建上下文（`docker build -f web/Dockerfile .`），内含 workspace manifests + 分层构建（先构建 providers 再构建 web）。根目录 `docker-compose.yaml` 提供 web 服务。
+web 与 proxy 的 Dockerfile 都以**仓库根目录**为构建上下文（`docker build -f web/Dockerfile .` / `docker build -f proxy/Dockerfile .`），内含 workspace manifests + 分层构建（web 先构建 providers）。根目录 `docker-compose.yaml` 提供 web 服务（proxy 注释备用）。proxy 部署到 Cloudflare Workers：`pnpm --filter @tomato-movie/proxy build:cloudflare` 后 `wrangler deploy`。
 
 ## 约定与注意事项
 

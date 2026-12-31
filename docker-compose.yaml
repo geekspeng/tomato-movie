@@ -24,3 +24,11 @@ services:
     ports:
       - "80:80"
     restart: unless-stopped
+
+  # proxy:
+  #   build:
+  #     context: .
+  #     dockerfile: proxy/Dockerfile
+  #   ports:
+  #     - "3000:3000"
+  #   restart: unless-stopped
