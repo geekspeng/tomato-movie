@@ -447,7 +447,9 @@
     "fullscreenLabel": "全屏",
     "exitFullscreenLabel": "退出全屏",
     "infoButton": "查看详情",
-    "linesLabel": "播放线路"
+    "linesLabel": "播放线路",
+    "overviewExpand": "展开",
+    "overviewCollapse": "收起"
   },
   "screens": {
     "dmca": {

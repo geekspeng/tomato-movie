@@ -256,13 +256,6 @@ export function CatalogHomeSections() {
               <CatalogCard key={`latest-${item.id}`} item={item} />
             ))}
           </CatalogGrid>
-          <div className="mt-8 flex justify-center">
-            <Link
-              to="/library"
-              className="tabbable rounded-full border border-utils-divider/50 bg-background-main px-8 py-2.5 text-sm font-bold text-type-text transition-colors hover:border-utils-divider">
-              {t("home.catalog.seeAll")}
-            </Link>
-          </div>
         </div>
       ) : null}
     </>

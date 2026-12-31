@@ -102,6 +102,7 @@ export function PlayerPart(props: PlayerPartProps) {
               </>
             ) : null}
             {status === playerStatus.PLAYBACK_ERROR || status === playerStatus.PLAYING ? <Player.SettingsSourceButton /> : null}
+            <Player.Settings />
             <Player.Fullscreen />
           </div>
         </div>
@@ -111,6 +112,7 @@ export function PlayerPart(props: PlayerPartProps) {
             {status === playerStatus.PLAYING ? <Player.Pip /> : null}
             <Player.Episodes />
             {status === playerStatus.PLAYING ? <Player.SettingsSourceButton /> : null}
+            <Player.Settings />
           </div>
           <div>
             <Player.Fullscreen />

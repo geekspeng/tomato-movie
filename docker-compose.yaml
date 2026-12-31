@@ -26,6 +26,7 @@ services:
     environment:
       TMDB_READ_API_KEY: "${TMDB_READ_API_KEY}"
       CATALOG_ADMIN_TOKEN: "${CATALOG_ADMIN_TOKEN}"
+      GATEWAY_SOURCES: "${GATEWAY_SOURCES}"
     volumes:
       - catalog-data:/app/.data
     restart: unless-stopped

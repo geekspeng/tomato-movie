@@ -4,40 +4,31 @@ import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 
-import {
-  fetchCatalogList,
-  fetchCatalogSearch,
-  getCatalogUrl,
-} from "@/backend/helpers/catalogApi";
+import { fetchCatalogList, getCatalogUrl } from "@/backend/helpers/catalogApi";
 import type { CatalogListItem } from "@/backend/helpers/catalogApi";
 import { WideContainer } from "@/components/layout/WideContainer";
 import { CatalogCard, CatalogGrid } from "@/components/media/CatalogCard";
 import { HomeLayout } from "@/pages/layouts/HomeLayout";
-import { useDebounce } from "@/hooks/useDebounce";
 
 const TYPE_OPTIONS = ["", "movie", "show", "anime", "variety"] as const;
 const SORT_OPTIONS = ["time", "score", "hits"] as const;
 const AREA_OPTIONS = ["", "大陆", "香港", "台湾", "美国", "韩国", "日本", "英国", "泰国", "法国", "印度"] as const;
 const PAGE_SIZE = 24;
 
+/**
+ * 片库/分类页：参考 vidhub 分类页——只有标题 + 筛选 + 网格。
+ * 类型切换走顶部导航（/library?type=X），页面内不再重复类型导航和搜索框。
+ */
 export default function LibraryPage() {
   const { t } = useTranslation();
   const enabled = !!getCatalogUrl();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
 
-  const [query, setQuery] = useState("");
-  const debouncedQuery = useDebounce<string>(query, 500);
-  // 类型支持从 URL 读取（导航栏分类链接 /library?type=movie 直达对应片库）
+  // 类型从 URL 读取（导航栏分类链接 /library?type=movie 直达对应片库）
   const urlType = TYPE_OPTIONS.find((option) => option === searchParams.get("type")) ?? "";
-  const [type, setTypeState] = useState<string>(urlType);
   const [year, setYear] = useState<string>("");
   const [area, setArea] = useState<string>("");
   const [sort, setSort] = useState<string>("time");
-
-  const setType = (value: string) => {
-    setTypeState(value);
-    setSearchParams(value ? { type: value } : {}, { replace: true });
-  };
 
   const [items, setItems] = useState<CatalogListItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -57,16 +48,14 @@ export default function LibraryPage() {
       setLoading(true);
       setError(false);
       try {
-        const result = debouncedQuery
-          ? await fetchCatalogSearch(debouncedQuery, targetPage, PAGE_SIZE)
-          : await fetchCatalogList({
-              type: type || undefined,
-              year: year ? Number(year) : undefined,
-              area: area || undefined,
-              sort,
-              page: targetPage,
-              size: PAGE_SIZE,
-            });
+        const result = await fetchCatalogList({
+          type: urlType || undefined,
+          year: year ? Number(year) : undefined,
+          area: area || undefined,
+          sort,
+          page: targetPage,
+          size: PAGE_SIZE,
+        });
         if (reqId !== reqIdRef.current) return;
         setTotal(result.total);
         setItems((prev) => (append ? [...prev, ...result.list] : result.list));
@@ -77,7 +66,7 @@ export default function LibraryPage() {
         if (reqId === reqIdRef.current) setLoading(false);
       }
     },
-    [debouncedQuery, type, year, area, sort],
+    [urlType, year, area, sort],
   );
 
   useEffect(() => {
@@ -109,31 +98,14 @@ export default function LibraryPage() {
   return (
     <HomeLayout showBg>
       <Helmet>
-        <title>{t("library.title")}</title>
+        <title>{t(urlType ? `library.type.${urlType}` : "library.title")}</title>
       </Helmet>
       <WideContainer ultraWide>
-        <h1 className="mb-6 mt-40 text-3xl font-bold text-type-text md:mt-28">{t("library.title")}</h1>
+        <h1 className="mb-6 mt-40 text-3xl font-bold text-type-text md:mt-28">
+          {t(urlType ? `library.type.${urlType}` : "library.title")}
+        </h1>
 
-        {/* 类型筛选：一行横向滚动 */}
-        <div className={classNames(scrollRow, "mb-3")}>
-          {TYPE_OPTIONS.map((option) => (
-            <button key={option} type="button" className={chipClass(type === option)} onClick={() => setType(option)}>
-              {t(option ? `library.type.${option}` : "library.all")}
-            </button>
-          ))}
-        </div>
-
-        {/* 搜索框 */}
-        <div className="mb-3">
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("library.searchPlaceholder")}
-            className="w-full rounded-full bg-background-main px-4 py-2 text-sm text-type-text placeholder-type-secondary/60 outline-none border border-utils-divider/50 focus:border-utils-divider"
-          />
-        </div>
-
-        {/* 地区 / 年份 + 总数 */}
+        {/* 地区 / 年份 / 排序 + 总数（参考 vidhub 分类页，无类型导航与搜索框） */}
         <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
           <label className="flex items-center gap-2 text-type-secondary">
             {t("library.area")}
@@ -204,7 +176,7 @@ export default function LibraryPage() {
             items.length < total ? (
               <button
                 type="button"
-                className="rounded-full bg-background-main px-8 py-2.5 text-sm font-bold text-type-text tabbable border border-utils-divider/50"
+                className="rounded-full border border-utils-divider/50 bg-background-main px-8 py-2.5 text-sm font-bold text-type-text tabbable"
                 onClick={() => load(page + 1, true)}>
                 {t("library.loadMore")}
               </button>

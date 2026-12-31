@@ -8,9 +8,7 @@ import { getMetaFromId } from "@/backend/metadata/getmeta";
 import { MWMediaType } from "@/backend/metadata/types/mw";
 import { TMDBContentTypes } from "@/backend/metadata/types/tmdb";
 import { getMediaDetails } from "@/backend/metadata/tmdb";
-import { Button } from "@/components/buttons/Button";
 import { Icon, Icons } from "@/components/Icon";
-import { Loading } from "@/components/layout/Loading";
 import { DotList } from "@/components/text/DotList";
 import { usePlayerMeta } from "@/components/player/hooks/usePlayerMeta";
 import { useSourceScraping } from "@/components/player/hooks/useSourceSelection";
@@ -33,7 +31,13 @@ function EpisodeStrip(props: {
   const tmdbId = usePlayerStore((s) => s.meta?.tmdbId);
   const progressItems = useProgressStore((s) => s.items);
   const stripRef = useRef<HTMLDivElement>(null);
+  const activeRef = useRef<HTMLButtonElement | null>(null);
   const drag = useRef({ down: false, startX: 0, scrollLeft: 0, moved: false });
+
+  // 当前集默认滚到可视区中间（进入播放页/换集时）
+  useEffect(() => {
+    activeRef.current?.scrollIntoView({ inline: "center", block: "nearest" });
+  }, [props.activeEpisodeId, props.episodes]);
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse" || !stripRef.current) return;
@@ -76,6 +80,7 @@ function EpisodeStrip(props: {
           <button
             key={ep.id}
             type="button"
+            ref={active ? (el) => (activeRef.current = el) : undefined}
             title={aired ? ep.title : t("player.menus.episodes.unairedEpisodes")}
             disabled={!aired}
             onClick={() => props.onSelect(ep.id)}
@@ -103,19 +108,19 @@ export function PlayPagePanel(props: { onMetaChange?: (meta: PlayerMeta) => void
   const meta = usePlayerStore((s) => s.meta);
   const sourceId = usePlayerStore((s) => s.sourceId);
   const { setPlayerMeta } = usePlayerMeta();
-  const [showInfoModal, setShowInfoModal] = useState(false);
   const [selectedSeasonId, setSelectedSeasonId] = useState<string>("");
+  const [overviewExpanded, setOverviewExpanded] = useState(false);
 
-  // 简介数据：按需从 TMDB 拉取
+  // 简介数据：进入播放页即拉取（网关 TMDB 代理有 5 分钟缓存）
   const tmdbId = meta?.tmdbId;
   const metaType = meta?.type;
   const detailsState = useAsync(async () => {
-    if (!showInfoModal || !tmdbId) return null;
+    if (!tmdbId) return null;
     return getMediaDetails<TMDBContentTypes, { overview?: string }>(
       tmdbId,
       metaType === "show" ? TMDBContentTypes.TV : TMDBContentTypes.MOVIE,
     );
-  }, [showInfoModal, tmdbId, metaType]);
+  }, [tmdbId, metaType]);
 
   // 剧集数据：getMetaFromId 拉全部季 + 当前季分集（收敛成固定形状供 UI 用）
   const seasonData = useAsync(async () => {
@@ -163,9 +168,29 @@ export function PlayPagePanel(props: { onMetaChange?: (meta: PlayerMeta) => void
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h1 className="text-xl font-bold text-type-text">{meta.title}</h1>
         <DotList className="text-xs" content={[typeLabel, ...(meta.releaseYear ? [String(meta.releaseYear)] : [])]} />
-        <Button theme="secondary" className="ml-auto !px-4 !py-1 text-xs" onClick={() => setShowInfoModal(true)}>
-          {t("player.infoButton")}
-        </Button>
+      </div>
+
+      {/* 简介：默认折叠两行，点击展开/收起 */}
+      <div className="mt-2 max-w-3xl">
+        {detailsState.loading ? null : (
+          <>
+            <p
+              onClick={() => setOverviewExpanded((v) => !v)}
+              className={classNames(
+                "cursor-pointer text-sm leading-relaxed text-type-secondary",
+                !overviewExpanded && "line-clamp-2",
+              )}>
+              {detailsState.value?.overview || t("detail.noOverview")}
+            </p>
+            <button
+              type="button"
+              onClick={() => setOverviewExpanded((v) => !v)}
+              className="mt-1 flex items-center gap-1 text-xs text-type-secondary tabbable hover:text-type-text">
+              <Icon icon={overviewExpanded ? Icons.CHEVRON_UP : Icons.CHEVRON_DOWN} />
+              {overviewExpanded ? t("player.overviewCollapse") : t("player.overviewExpand")}
+            </button>
+          </>
+        )}
       </div>
 
       {/* 线路条：片库直连线路 */}
@@ -241,39 +266,7 @@ export function PlayPagePanel(props: { onMetaChange?: (meta: PlayerMeta) => void
         </div>
       ) : null}
 
-      {/* 简介弹窗 */}
-      {showInfoModal ? (
-        <div
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-4"
-          onClick={() => setShowInfoModal(false)}>
-          <div
-            className="max-h-[80vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-background-main p-6 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}>
-            <div className="mb-4 flex items-start justify-between gap-4">
-              <h2 className="text-xl font-bold text-white">{meta.title}</h2>
-              <button
-                type="button"
-                onClick={() => setShowInfoModal(false)}
-                className="tabbable rounded-full p-1 text-type-secondary transition-colors hover:text-white"
-                aria-label="close">
-                <Icon icon={Icons.X} />
-              </button>
-            </div>
-            <div className="mb-4">
-              <DotList className="text-type-dimmed" content={[typeLabel, ...(meta.releaseYear ? [String(meta.releaseYear)] : [])]} />
-            </div>
-            {detailsState.loading ? (
-              <div className="flex justify-center py-6">
-                <Loading />
-              </div>
-            ) : (
-              <p className="whitespace-pre-wrap leading-relaxed text-type-text">
-                {detailsState.value?.overview || t("detail.noOverview")}
-              </p>
-            )}
-          </div>
-        </div>
-      ) : null}
+      {/* 简介弹窗已移除：简介折叠显示在标题下方 */}
     </div>
   );
 }

@@ -449,7 +449,9 @@
     "fullscreenLabel": "Fullscreen",
     "exitFullscreenLabel": "Exit fullscreen",
     "infoButton": "Details",
-    "linesLabel": "Sources"
+    "linesLabel": "Sources",
+    "overviewExpand": "Show more",
+    "overviewCollapse": "Show less"
   },
   "screens": {
     "dmca": {
