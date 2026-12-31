@@ -86,7 +86,7 @@ function VideoElement() {
 
   let subtitleTrack: ReactNode = null;
   if (captionAsTrack && trackObjectUrl && language)
-    subtitleTrack = <track label="movie-web" kind="subtitles" srcLang={language} src={trackObjectUrl} default />;
+    subtitleTrack = <track label="TomatoMovie" kind="subtitles" srcLang={language} src={trackObjectUrl} default />;
 
   return (
     <video className="absolute inset-0 w-full h-screen bg-black" autoPlay playsInline ref={videoEl}>

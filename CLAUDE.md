@@ -10,7 +10,7 @@ TomatoMovie 是基于 movie-web 的中文定制版，以 pnpm workspace monorepo
 - `providers` — 资源站抓取库 `@tomato-movie/providers`（vite lib 模式构建到 `lib/`），供 web 和 gateway 通过 `workspace:*` 依赖使用。**通用苹果CMS源工厂在这里**（`src/providers/sources/maccms/` 的 `createMaccmsScraper`），非凡源（ffzy）只是它的一个实例（`src/providers/sources/ffzy/`）。任何苹果CMS `provide/vod` 资源站都可以通过配置接入，无需写代码。
 - `gateway` — 源网关 `@tomato-movie/gateway`（Nitro，原 proxy 目录改名）：CORS 代理 + 服务端抓取 + 片库索引。浏览器 JS 跨域读取第三方站响应要求对方返回 CORS 头，资源站 API 基本都不返回（含国内源如 ffzy），抓取请求必须经代理转发；播放流（m3u8，`CORS_ALLOWED`）由 hls.js 直连不走代理。四组端点：① `/?destination=` CORS 转发；② provider API 服务端抓取 `GET /metadata`、`GET /scrape`、`GET /scrape/source`、`/scrape/embed`（SSE 协议，前端由 `web/src/backend/helpers/providerApi.ts` 消费）；③ 片库索引 `/api/catalog/*`（见下文"片库索引（catalog）"）；④ 苹果CMS 兼容端点 `GET /provide/vod`（把整个片库伪装成一条标准 maccms 源，TVBox/影视仓等客户端配置 `{"key":"tomato","name":"Tomato片库","type":0,"api":"https://网关/provide/vod"}` 即可消费，实现见 `gateway/src/utils/catalog/provide.ts`）。源列表来自 `GATEWAY_SOURCES` 环境变量（`id|name|baseUrl` 逗号分隔，baseUrl 为苹果CMS `provide/vod` JSON 端点；Workers 上用 `NITRO_GATEWAY_SOURCES`）。**注意：catalog 需要 Node ≥22.5（`node:sqlite`），Cloudflare Workers 部署只有 ①② 能用**；Node 部署用 `pnpm build:gateway` / `node gateway/.output/server/index.mjs`。
 
-定制点：默认/回退语言为 `zh`，链接指向 `FreeServiceSource`，构建时注入广告脚本（见下文"构建流程"）。
+定制点：默认/回退语言为 `zh`，品牌名为 `TomatoMovie`（index.html 标题、opensearch、PWA manifest、全部 locale 文案已统一，改品牌搜 `TomatoMovie` 即可；`login/register` 的账号协议 `namespace: "movie-web"` 是服务端契约标识不能改），链接指向 `FreeServiceSource`，构建时注入广告脚本（见下文"构建流程"）。
 
 账号后端不在本仓库（可选）：不配置 `VITE_BACKEND_URL` 时前端为游客模式，仅云同步/账号不可用。CORS 代理源码在本仓库 `gateway/`，部署后把实例地址填入 `VITE_CORS_PROXY_URL`（可逗号分隔多个做负载均衡；`|type=api;...|URL` 条目表示 provider API 服务端抓取，见 `web/src/utils/proxyUrls.ts`）。
 
