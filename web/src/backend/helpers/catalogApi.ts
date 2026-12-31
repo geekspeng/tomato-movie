@@ -51,6 +51,20 @@ export function getCatalogUrl(): string | null {
   return providerApi ? providerApi.replace(/\/+$/, "") : null;
 }
 
+/**
+ * TMDB 图片地址代理：国内访问不了 image.tmdb.org，配置了网关时改走
+ * 网关的 /api/tmdb-image 反代（服务器能直连 TMDB）。
+ */
+export function proxiedTmdbImage(url?: string | null): string | undefined {
+  if (!url) return undefined;
+  const base = getCatalogUrl();
+  const prefix = "https://image.tmdb.org/";
+  if (base && url.startsWith(prefix)) {
+    return `${base}/api/tmdb-image/${url.slice(prefix.length)}`;
+  }
+  return url;
+}
+
 async function catalogGet<T>(path: string): Promise<T> {
   const base = getCatalogUrl();
   if (!base) throw new Error("catalog is not configured");
@@ -99,7 +113,7 @@ export function catalogItemToMediaItem(item: CatalogListItem): MediaItem | null 
     id: item.tmdbId,
     title: item.name,
     type,
-    poster: item.poster ?? undefined,
+    poster: proxiedTmdbImage(item.poster),
     year: item.year ?? undefined,
   };
 }
@@ -111,7 +125,7 @@ export function catalogItemToDisplayItem(item: CatalogListItem): MediaItem {
       id: `catalog-${item.id}`,
       title: item.name,
       type: item.type === "movie" ? "movie" : "show",
-      poster: item.poster ?? undefined,
+      poster: proxiedTmdbImage(item.poster),
       year: item.year ?? undefined,
     }
   );

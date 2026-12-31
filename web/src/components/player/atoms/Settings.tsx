@@ -81,12 +81,14 @@ export function Settings() {
   );
 }
 
-/** 直达换源按钮：一键打开线路列表，省去 齿轮→视频源 两步 */
+/** 换源按钮：文字比图标直观，一键打开线路列表 */
 export function SettingsSourceButton() {
   const router = useOverlayRouter("settings");
   return (
     <OverlayAnchor id={router.id}>
-      <VideoPlayerButton onClick={() => router.open("/source")} icon={Icons.CLAPPER_BOARD} />
+      <VideoPlayerButton onClick={() => router.open("/source")} className="px-3">
+        <span className="text-sm font-bold text-white">线路</span>
+      </VideoPlayerButton>
     </OverlayAnchor>
   );
 }

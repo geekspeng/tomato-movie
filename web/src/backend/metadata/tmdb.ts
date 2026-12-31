@@ -1,5 +1,6 @@
 import slugify from "slugify";
 
+import { getCatalogUrl, proxiedTmdbImage } from "@/backend/helpers/catalogApi";
 import { conf } from "@/setup/config";
 import { MediaItem } from "@/utils/mediaTypes";
 
@@ -141,6 +142,24 @@ function abortOnTimeout(timeout: number): AbortSignal {
 
 async function get<T>(url: string, params?: object): Promise<T> {
   if (!apiKey) throw new Error("TMDB API key not set");
+
+  // 网关代理优先：国内直连 TMDB 不通时，服务器侧反查（key 由网关注入）
+  const catalogBase = getCatalogUrl();
+  if (catalogBase) {
+    try {
+      return await mwFetch<T>(encodeURI(url), {
+        headers: tmdbHeaders,
+        baseURL: `${catalogBase}/api/tmdb`,
+        params: {
+          ...params,
+        },
+        signal: abortOnTimeout(8000),
+      });
+    } catch {
+      // 网关失败则回落到直连域名
+    }
+  }
+
   try {
     return await mwFetch<T>(encodeURI(url), {
       headers: tmdbHeaders,
@@ -197,7 +216,8 @@ export function getMediaDetails<T extends TMDBContentTypes, TReturn = MediaDetai
 }
 
 export function getMediaPoster(posterPath: string | null): string | undefined {
-  if (posterPath) return `https://image.tmdb.org/t/p/w342/${posterPath}`;
+  if (!posterPath) return undefined;
+  return proxiedTmdbImage(`https://image.tmdb.org/t/p/w342/${posterPath}`);
 }
 
 export async function getEpisodes(id: string, season: number): Promise<TMDBEpisodeShort[]> {
