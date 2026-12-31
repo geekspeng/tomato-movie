@@ -93,9 +93,11 @@ export default function LibraryPage() {
 
   const chipClass = (active: boolean) =>
     classNames(
-      "rounded-full px-4 py-1.5 text-sm tabbable transition-colors",
+      "flex-shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-sm tabbable transition-colors",
       active ? "bg-type-text font-bold text-background-main" : "text-type-secondary hover:text-type-text",
     );
+
+  const scrollRow = "flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
   return (
     <HomeLayout showBg>
@@ -103,24 +105,29 @@ export default function LibraryPage() {
         <title>{t("library.title")}</title>
       </Helmet>
       <WideContainer>
-        <h1 className="mb-6 mt-24 text-3xl font-bold text-type-text">{t("library.title")}</h1>
+        <h1 className="mb-6 mt-40 text-3xl font-bold text-type-text md:mt-28">{t("library.title")}</h1>
 
-        {/* 筛选栏 */}
-        <div className="mb-4 flex flex-wrap items-center gap-2">
+        {/* 类型筛选：一行横向滚动 */}
+        <div className={classNames(scrollRow, "mb-3")}>
           {TYPE_OPTIONS.map((option) => (
             <button key={option} type="button" className={chipClass(type === option)} onClick={() => setType(option)}>
               {t(option ? `library.type.${option}` : "library.all")}
             </button>
           ))}
-          <div className="flex-1" />
+        </div>
+
+        {/* 搜索框 */}
+        <div className="mb-3">
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("library.searchPlaceholder")}
-            className="w-full max-w-60 rounded-full bg-background-main px-4 py-1.5 text-sm text-type-text placeholder-type-secondary/60 outline-none border border-utils-divider/50 focus:border-utils-divider"
+            className="w-full rounded-full bg-background-main px-4 py-2 text-sm text-type-text placeholder-type-secondary/60 outline-none border border-utils-divider/50 focus:border-utils-divider"
           />
         </div>
-        <div className="mb-8 flex flex-wrap items-center gap-3 text-sm">
+
+        {/* 地区 / 年份 + 总数 */}
+        <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
           <label className="flex items-center gap-2 text-type-secondary">
             {t("library.area")}
             <select
@@ -149,18 +156,16 @@ export default function LibraryPage() {
               ))}
             </select>
           </label>
-          <div className="flex items-center gap-2">
-            {SORT_OPTIONS.map((option) => (
-              <button key={option} type="button" className={chipClass(sort === option)} onClick={() => setSort(option)}>
-                {t(`library.sort.${option}`)}
-              </button>
-            ))}
-          </div>
-          {!loading && !error ? (
-            <span className="text-xs text-type-secondary">
-              {t("library.total", { total })}
-            </span>
-          ) : null}
+          {!loading && !error ? <span className="ml-auto text-xs text-type-secondary">{t("library.total", { total })}</span> : null}
+        </div>
+
+        {/* 排序：一行横向滚动 */}
+        <div className={classNames(scrollRow, "mb-8")}>
+          {SORT_OPTIONS.map((option) => (
+            <button key={option} type="button" className={chipClass(sort === option)} onClick={() => setSort(option)}>
+              {t(`library.sort.${option}`)}
+            </button>
+          ))}
         </div>
 
         {/* 结果区 */}

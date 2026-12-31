@@ -582,5 +582,15 @@
       "title": "Subtitles"
     },
     "unsaved": "You have unsaved changes"
+  },
+  "detail": {
+    "play": "Play now",
+    "back": "Back",
+    "overview": "Overview",
+    "noOverview": "No overview available.",
+    "episodes": "Episodes",
+    "episodeNumber": "E{{n}}",
+    "loadFailed": "Failed to load, please retry.",
+    "retry": "Retry"
   }
 }

@@ -138,8 +138,10 @@ export function MediaCard(props: MediaCardProps) {
 
   const canLink = props.linkable && !props.closable && isReleased();
 
-  let link = canLink ? `/media/${encodeURIComponent(mediaItemToId(props.media))}` : "#";
+  let link = canLink ? `/detail/${encodeURIComponent(mediaItemToId(props.media))}` : "#";
   if (canLink && props.series) {
+    // 继续观看类卡片保留直达播放（恢复上次进度）
+    link = `/media/${encodeURIComponent(mediaItemToId(props.media))}`;
     if (props.series.season === 0 && !props.series.episodeId) {
       link += `/${encodeURIComponent(props.series.seasonId)}`;
     } else {

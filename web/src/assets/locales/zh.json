@@ -580,5 +580,15 @@
       "title": "字幕"
     },
     "unsaved": "您有未保存的更改"
+  },
+  "detail": {
+    "play": "立即播放",
+    "back": "返回",
+    "overview": "简介",
+    "noOverview": "暂无简介。",
+    "episodes": "剧集",
+    "episodeNumber": "第{{n}}集",
+    "loadFailed": "加载失败，请重试。",
+    "retry": "重试"
   }
 }
