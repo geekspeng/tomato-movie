@@ -8,7 +8,6 @@ import million from "million/compiler";
 import { handlebars } from "./plugins/handlebars";
 import { PluginOption, loadEnv, splitVendorChunkPlugin } from "vite";
 import { visualizer } from "rollup-plugin-visualizer";
-import { createHtmlPlugin } from "vite-plugin-html";
 
 import tailwind from "tailwindcss";
 import rtl from "postcss-rtlcss";
@@ -27,15 +26,6 @@ export default defineConfig(({ mode }) => {
           routeDomain: env.VITE_APP_DOMAIN + (env.VITE_NORMAL_ROUTER !== "true" ? "/#" : ""),
           domain: env.VITE_APP_DOMAIN,
           env,
-        },
-      }),
-      createHtmlPlugin({
-        inject: {
-          data: {
-            adsScriptSrc: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-${env.VITE_GOOGLE_ADS_ID}`,
-            adTagId: env.VITE_GOOGLE_TAG_ID,
-            adsterraLink: `//pl24099987.highratecpm.com/f6f9c67e40f0d0078818ca05aa4c5ec6/invoke.js`,
-          },
         },
       }),
       react({
