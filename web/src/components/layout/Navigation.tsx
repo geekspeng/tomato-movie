@@ -128,10 +128,10 @@ export function Navigation(props: NavigationProps) {
               <Icon icon={Icons.SEARCH} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/60" />
             </div>
             <div className="pointer-events-auto flex flex-shrink-0 items-center gap-0.5 ssm:gap-1">
-              <Link to="/history" className={linkClass(location.pathname === "/history")}>
+              <Link to="/history" className={classNames(linkClass(location.pathname === "/history"), "px-2 ssm:px-3")}>
                 {t("nav.history")}
               </Link>
-              <Link to="/settings" className={classNames(linkClass(location.pathname === "/settings"), "hidden ssm:inline-block")}>
+              <Link to="/settings" className={classNames(linkClass(location.pathname === "/settings"), "px-2 ssm:px-3")}>
                 {t("nav.settings")}
               </Link>
             </div>
