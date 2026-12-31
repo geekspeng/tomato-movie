@@ -89,7 +89,7 @@
       "dmca": "DMCA",
       "github": "GitHub"
     },
-    "tagline": "在这个开源流媒体应用上观看你最喜爱的影视剧或其他节目。"
+    "tagline": "在线观看你最喜爱的影视剧或其他节目。"
   },
   "global": {
     "name": "番茄影视",
@@ -550,7 +550,10 @@
       "thumbnail": "生成缩略图",
       "thumbnailDescription": "大多数时候，视频没有缩略图。您可以启用此设置以在视频播放时动态生成它们，但此选项可能会拖慢视频速度。",
       "thumbnailLabel": "生成缩略图",
-      "title": "偏好设置"
+      "title": "偏好设置",
+      "autoplay": "自动播放",
+      "autoplayDescription": "系列播放到结尾后自动播放下一集。使用浏览器扩展、自定义网关或宿主允许的默认配置时可用。",
+      "autoplayLabel": "自动播放"
     },
     "reset": "重设",
     "save": "保存",

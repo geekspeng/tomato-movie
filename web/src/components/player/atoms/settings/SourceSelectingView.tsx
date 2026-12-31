@@ -105,9 +105,12 @@ export function SourceSelectionView({ id, onChoose }: SourceSelectionViewProps) 
   const currentSourceId = usePlayerStore((s) => s.sourceId);
   const sources = useMemo(() => {
     if (!metaType) return [];
-    return getCachedMetadata()
+    const all = getCachedMetadata()
       .filter((v) => v.type === "source")
       .filter((v) => v.mediaTypes?.includes(metaType));
+    // 片库直连线路存在时只展示它们（同一批资源站，直连更快）；否则展示抓取源
+    const catalogLines = all.filter((v) => v.id.startsWith("catalog-"));
+    return catalogLines.length > 0 ? catalogLines : all;
   }, [metaType]);
 
   return (

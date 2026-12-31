@@ -2,7 +2,7 @@ import { getCatalogDb } from "@/utils/catalog/db";
 import { HITS_EXPR } from "@/utils/catalog/queries";
 import { pickEpisode } from "@/utils/catalog/parse";
 import type { CatalogEpisodeLine } from "@/utils/catalog/parse";
-import { parseGatewaySources } from "@/utils/sources";
+import { defaultGatewaySources, parseGatewaySources } from "@/utils/sources";
 
 export type LookupLine = { from: string; url: string };
 
@@ -28,8 +28,11 @@ export function lookupTmdbStreams(
     .prepare(`SELECT id, source_id, name, episodes, ${HITS_EXPR} AS hits FROM vod WHERE tmdb_id = ? ORDER BY hits DESC`)
     .all(String(tmdbId));
 
-  // display names come from the configured gateway sources, falling back to the id
-  const nameById = new Map(parseGatewaySources(gatewaySourcesInputFallback()).map((s) => [s.id, s.name]));
+  // display names come from the configured gateway sources (or the built-in
+  // defaults when none configured), falling back to the raw source id
+  const nameById = new Map(
+    parseGatewaySources(gatewaySourcesInputFallback() || defaultGatewaySources).map((s) => [s.id, s.name]),
+  );
 
   const sources: LookupSource[] = [];
   for (const row of rows) {
