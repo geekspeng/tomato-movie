@@ -7,7 +7,6 @@ import { Icon, Icons } from "@/components/Icon";
 import { BrandPill } from "@/components/layout/BrandPill";
 import { WideContainer } from "@/components/layout/WideContainer";
 import { shouldHaveDmcaPage } from "@/pages/Dmca";
-import { conf } from "@/setup/config";
 import { AdBanner } from "./AdBananer";
 
 // to and href are mutually exclusive
@@ -72,16 +71,8 @@ export function Footer() {
           <h3 className="font-semibold text-type-emphasis">{t("footer.legal.disclaimer")}</h3>
           <p className="mt-3">{t("footer.legal.disclaimerText")}</p>
         </div>
-        <div className="flex flex-wrap gap-[0.5rem] -ml-3">
-          <FooterLink icon={Icons.GITHUB} href={conf().GITHUB_LINK}>
-            {t("footer.links.github")}
-          </FooterLink>
-          <FooterLink icon={Icons.DISCORD} href={conf().DISCORD_LINK}>
-            {t("footer.links.discord")}
-          </FooterLink>
-          <div className="inline md:hidden">
-            <Dmca />
-          </div>
+        <div className="flex flex-wrap gap-[0.5rem] -ml-3 md:hidden">
+          <Dmca />
         </div>
         <div className="hidden items-center justify-end md:flex -mr-3">
           <Dmca />

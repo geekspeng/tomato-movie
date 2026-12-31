@@ -21,7 +21,6 @@ import { AccountEditPart } from "@/pages/parts/settings/AccountEditPart";
 import { CaptionsPart } from "@/pages/parts/settings/CaptionsPart";
 import { ConnectionsPart } from "@/pages/parts/settings/ConnectionsPart";
 import { DeviceListPart } from "@/pages/parts/settings/DeviceListPart";
-import { RegisterCalloutPart } from "@/pages/parts/settings/RegisterCalloutPart";
 import { SidebarPart } from "@/pages/parts/settings/SidebarPart";
 import { ThemePart } from "@/pages/parts/settings/ThemePart";
 import { PageTitle } from "@/pages/parts/util/PageTitle";
@@ -219,11 +218,11 @@ export function SettingsPage() {
     <SubPageLayout>
       <PageTitle subpage k="global.pages.settings" />
       <SettingsLayout>
-        <div id="settings-account">
-          <Heading1 border className="!mb-0">
-            {t("settings.account.title")}
-          </Heading1>
-          {user.account && state.profile.state ? (
+        {user.account && state.profile.state ? (
+          <div id="settings-account">
+            <Heading1 border className="!mb-0">
+              {t("settings.account.title")}
+            </Heading1>
             <AccountSettings
               account={user.account}
               deviceName={state.deviceName.state}
@@ -237,10 +236,8 @@ export function SettingsPage() {
               userIcon={state.profile.state.icon as any}
               setUserIcon={(v) => state.profile.set((s) => (s ? { ...s, icon: v } : undefined))}
             />
-          ) : (
-            <RegisterCalloutPart />
-          )}
-        </div>
+          </div>
+        ) : null}
         <div id="settings-preferences" className="mt-48">
           <PreferencesPart
             language={state.appLanguage.state}
@@ -258,12 +255,7 @@ export function SettingsPage() {
           <CaptionsPart styling={state.subtitleStyling.state} setStyling={state.subtitleStyling.set} />
         </div>
         <div id="settings-connection" className="mt-48">
-          <ConnectionsPart
-            backendUrl={state.backendUrl.state}
-            setBackendUrl={state.backendUrl.set}
-            proxyUrls={state.proxyUrls.state}
-            setProxyUrls={state.proxyUrls.set}
-          />
+          <ConnectionsPart proxyUrls={state.proxyUrls.state} setProxyUrls={state.proxyUrls.set} />
         </div>
       </SettingsLayout>
       <Transition

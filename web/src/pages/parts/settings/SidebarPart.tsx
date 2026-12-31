@@ -34,11 +34,15 @@ export function SidebarPart() {
   const [activeLink, setActiveLink] = useState("");
 
   const settingLinks = [
-    {
-      textKey: "settings.account.title",
-      id: "settings-account",
-      icon: Icons.USER,
-    },
+    ...(account
+      ? [
+          {
+            textKey: "settings.account.title",
+            id: "settings-account",
+            icon: Icons.USER,
+          },
+        ]
+      : []),
     {
       textKey: "settings.preferences.title",
       id: "settings-preferences",

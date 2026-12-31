@@ -9,16 +9,10 @@ import { MwLink } from "@/components/text/Link";
 import { AuthInputBox } from "@/components/text-inputs/AuthInputBox";
 import { Divider } from "@/components/utils/Divider";
 import { Heading1 } from "@/components/utils/Text";
-import { SetupPart } from "@/pages/parts/settings/SetupPart";
 
 interface ProxyEditProps {
   proxyUrls: string[] | null;
   setProxyUrls: Dispatch<SetStateAction<string[] | null>>;
-}
-
-interface BackendEditProps {
-  backendUrl: string | null;
-  setBackendUrl: Dispatch<SetStateAction<string | null>>;
 }
 
 function ProxyEdit({ proxyUrls, setProxyUrls }: ProxyEditProps) {
@@ -94,43 +88,13 @@ function ProxyEdit({ proxyUrls, setProxyUrls }: ProxyEditProps) {
   );
 }
 
-function BackendEdit({ backendUrl, setBackendUrl }: BackendEditProps) {
-  const { t } = useTranslation();
-  return (
-    <SettingsCard>
-      <div className="flex justify-between items-center gap-4">
-        <div className="my-3">
-          <p className="text-white font-bold mb-3">{t("settings.connections.server.label")}</p>
-          <p className="max-w-[20rem] font-medium">
-            <Trans i18nKey="settings.connections.server.description">
-              <MwLink to="https://movie-web.github.io/docs/backend/deploy">Backend documentation</MwLink>
-            </Trans>
-          </p>
-        </div>
-        <div>
-          <Toggle onClick={() => setBackendUrl((s) => (s === null ? "" : null))} enabled={backendUrl !== null} />
-        </div>
-      </div>
-      {backendUrl !== null ? (
-        <>
-          <Divider marginClass="my-6 px-8 box-content -mx-8" />
-          <p className="text-white font-bold mb-3">{t("settings.connections.server.urlLabel")}</p>
-          <AuthInputBox onChange={setBackendUrl} value={backendUrl ?? ""} />
-        </>
-      ) : null}
-    </SettingsCard>
-  );
-}
-
-export function ConnectionsPart(props: BackendEditProps & ProxyEditProps) {
+export function ConnectionsPart(props: ProxyEditProps) {
   const { t } = useTranslation();
   return (
     <div>
       <Heading1 border>{t("settings.connections.title")}</Heading1>
       <div className="space-y-6">
-        <SetupPart />
         <ProxyEdit proxyUrls={props.proxyUrls} setProxyUrls={props.setProxyUrls} />
-        <BackendEdit backendUrl={props.backendUrl} setBackendUrl={props.setBackendUrl} />
       </div>
     </div>
   );

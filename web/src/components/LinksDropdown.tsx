@@ -8,7 +8,6 @@ import { UserAvatar } from "@/components/Avatar";
 import { Icon, Icons } from "@/components/Icon";
 import { Transition } from "@/components/utils/Transition";
 import { useAuth } from "@/hooks/auth/useAuth";
-import { conf } from "@/setup/config";
 import { useAuthStore } from "@/stores/auth";
 
 function Divider() {
@@ -54,16 +53,6 @@ function DropdownLink(props: { children: React.ReactNode; href?: string; icon?: 
   );
 }
 
-function CircleDropdownLink(props: { icon: Icons; href: string }) {
-  return (
-    <GoToLink
-      href={props.href}
-      className="tabbable w-11 h-11 rounded-full bg-dropdown-contentBackground text-dropdown-text hover:text-white transition-colors duration-100 flex justify-center items-center">
-      <Icon className="text-2xl" icon={props.icon} />
-    </GoToLink>
-  );
-}
-
 export function LinksDropdown(props: { children: React.ReactNode }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -99,36 +88,25 @@ export function LinksDropdown(props: { children: React.ReactNode }) {
       <Transition animation="slide-down" show={open}>
         <div className="rounded-lg absolute w-64 bg-dropdown-altBackground top-full mt-3 right-0">
           {deviceName && bufferSeed ? (
-            <DropdownLink className="text-white" href="/settings">
-              <UserAvatar />
-              {decryptData(deviceName, bufferSeed)}
-            </DropdownLink>
-          ) : (
-            <DropdownLink href="/login" icon={Icons.RISING_STAR} highlight>
-              {t("navigation.menu.register")}
-            </DropdownLink>
-          )}
-          <Divider />
+            <>
+              <DropdownLink className="text-white" href="/settings">
+                <UserAvatar />
+                {decryptData(deviceName, bufferSeed)}
+              </DropdownLink>
+              <Divider />
+            </>
+          ) : null}
           <DropdownLink href="/settings" icon={Icons.SETTINGS}>
             {t("navigation.menu.settings")}
           </DropdownLink>
           <DropdownLink href="/about" icon={Icons.CIRCLE_QUESTION}>
             {t("navigation.menu.about")}
           </DropdownLink>
-          <DropdownLink href={conf().DONATION_LINK} icon={Icons.DONATION}>
-            {t("navigation.menu.donation")}
-          </DropdownLink>
           {deviceName ? (
             <DropdownLink className="!text-type-danger opacity-75 hover:opacity-100" icon={Icons.LOGOUT} onClick={logout}>
               {t("navigation.menu.logout")}
             </DropdownLink>
           ) : null}
-          <Divider />
-          <div className="my-4 flex justify-center items-center gap-4">
-            <CircleDropdownLink href={conf().DISCORD_LINK} icon={Icons.DISCORD} />
-            <CircleDropdownLink href={conf().GITHUB_LINK} icon={Icons.GITHUB} />
-            <CircleDropdownLink href={conf().DONATION_LINK} icon={Icons.DONATION} />
-          </div>
         </div>
       </Transition>
     </div>
