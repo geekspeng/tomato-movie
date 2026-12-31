@@ -47,16 +47,16 @@ export function HomePage() {
         </Helmet>
         <HeroPart searchParams={searchParams} setIsSticky={setShowBg} />
       </div>
-      <WideContainer>
+      <WideContainer ultraWide>
         {s.loading ? (
           <SearchLoadingPart />
         ) : s.searching ? (
           <SearchListPart searchQuery={search} />
         ) : (
           <>
-            <BookmarksPart />
-            <WatchingPart />
             <CatalogHomeSections />
+            <WatchingPart />
+            <BookmarksPart />
           </>
         )}
       </WideContainer>

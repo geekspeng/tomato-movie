@@ -110,7 +110,13 @@
     "catalog": {
       "recent": "Recently Updated",
       "hot": "Trending",
-      "seeAll": "Browse library"
+      "seeAll": "Browse library",
+      "hotNow": "Trending Now",
+      "todayUpdates": "{{count}} updated today",
+      "latest": "Latest Updates",
+      "more": "More {{type}}",
+      "monthlyRank": "{{type}} Monthly Top 10",
+      "playNow": "Play Now"
     },
     "continueWatching": {
       "sectionTitle": "Continue Watching"

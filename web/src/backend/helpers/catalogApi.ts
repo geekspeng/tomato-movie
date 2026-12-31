@@ -72,7 +72,15 @@ async function catalogGet<T>(path: string): Promise<T> {
 }
 
 export function fetchCatalogHome() {
-  return catalogGet<{ recent: CatalogListItem[]; hot: CatalogListItem[] }>("/home");
+  return catalogGet<{ recent: CatalogListItem[]; hot: CatalogListItem[]; todayCount: number }>("/home");
+}
+
+/** 热度榜单（range=week|month|all，type 可选：按分类出榜，供首页侧栏月榜用） */
+export function fetchCatalogRank(range: "week" | "month" | "all" = "week", type?: string, size = 10) {
+  const search = new URLSearchParams({ range });
+  if (type) search.set("type", type);
+  if (size) search.set("size", String(size));
+  return catalogGet<{ range: string; list: CatalogListItem[] }>(`/rank?${search.toString()}`);
 }
 
 export function fetchCatalogList(

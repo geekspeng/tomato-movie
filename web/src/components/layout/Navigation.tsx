@@ -75,9 +75,31 @@ export function Navigation(props: NavigationProps) {
                 <BrandPill clickable />
               </Link>
               {catalogEnabled ? (
+                <nav className="hidden items-center gap-1 md:flex">
+                  {[
+                    { key: "movie", label: t("library.type.movie") },
+                    { key: "show", label: t("library.type.show") },
+                    { key: "anime", label: t("library.type.anime") },
+                    { key: "variety", label: t("library.type.variety") },
+                  ].map((entry) => (
+                    <Link
+                      key={entry.key}
+                      to={`/library?type=${entry.key}`}
+                      className="tabbable rounded-full px-3 py-1.5 text-sm font-semibold text-white hover:bg-white/10">
+                      {entry.label}
+                    </Link>
+                  ))}
+                  <Link
+                    to="/library"
+                    className="tabbable rounded-full px-3 py-1.5 text-sm font-semibold text-white hover:bg-white/10">
+                    {t("library.title")}
+                  </Link>
+                </nav>
+              ) : null}
+              {catalogEnabled ? (
                 <Link
                   to="/library"
-                  className="tabbable rounded-full px-3 py-1.5 text-xs ssm:text-sm font-semibold text-white hover:bg-white/10">
+                  className="tabbable rounded-full px-3 py-1.5 text-xs ssm:text-sm font-semibold text-white hover:bg-white/10 md:hidden">
                   {t("library.title")}
                 </Link>
               ) : null}

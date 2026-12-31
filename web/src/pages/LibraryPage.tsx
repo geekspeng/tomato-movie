@@ -2,17 +2,16 @@ import classNames from "classnames";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 
 import {
-  catalogItemToDisplayItem,
   fetchCatalogList,
   fetchCatalogSearch,
   getCatalogUrl,
 } from "@/backend/helpers/catalogApi";
 import type { CatalogListItem } from "@/backend/helpers/catalogApi";
 import { WideContainer } from "@/components/layout/WideContainer";
-import { MediaCard } from "@/components/media/MediaCard";
-import { MediaGrid } from "@/components/media/MediaGrid";
+import { CatalogCard, CatalogGrid } from "@/components/media/CatalogCard";
 import { HomeLayout } from "@/pages/layouts/HomeLayout";
 import { useDebounce } from "@/hooks/useDebounce";
 
@@ -24,13 +23,21 @@ const PAGE_SIZE = 24;
 export default function LibraryPage() {
   const { t } = useTranslation();
   const enabled = !!getCatalogUrl();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce<string>(query, 500);
-  const [type, setType] = useState<string>("");
+  // 类型支持从 URL 读取（导航栏分类链接 /library?type=movie 直达对应片库）
+  const urlType = TYPE_OPTIONS.find((option) => option === searchParams.get("type")) ?? "";
+  const [type, setTypeState] = useState<string>(urlType);
   const [year, setYear] = useState<string>("");
   const [area, setArea] = useState<string>("");
   const [sort, setSort] = useState<string>("time");
+
+  const setType = (value: string) => {
+    setTypeState(value);
+    setSearchParams(value ? { type: value } : {}, { replace: true });
+  };
 
   const [items, setItems] = useState<CatalogListItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -104,7 +111,7 @@ export default function LibraryPage() {
       <Helmet>
         <title>{t("library.title")}</title>
       </Helmet>
-      <WideContainer>
+      <WideContainer ultraWide>
         <h1 className="mb-6 mt-40 text-3xl font-bold text-type-text md:mt-28">{t("library.title")}</h1>
 
         {/* 类型筛选：一行横向滚动 */}
@@ -182,21 +189,11 @@ export default function LibraryPage() {
         ) : items.length === 0 && !loading ? (
           <p className="py-16 text-center text-type-secondary">{t("library.empty")}</p>
         ) : (
-          <MediaGrid>
-            {items.map((item) => {
-              const media = catalogItemToDisplayItem(item);
-              return (
-                <div key={item.id} className="relative">
-                  <MediaCard media={media} linkable={!!item.tmdbId} />
-                  {item.remarks ? (
-                    <span className="pointer-events-none absolute right-1 top-1 rounded-md bg-mediaCard-badge px-2 py-1 text-xs font-bold text-mediaCard-badgeText">
-                      {item.remarks}
-                    </span>
-                  ) : null}
-                </div>
-              );
-            })}
-          </MediaGrid>
+          <CatalogGrid>
+            {items.map((item) => (
+              <CatalogCard key={item.id} item={item} />
+            ))}
+          </CatalogGrid>
         )}
 
         {/* 加载更多 */}

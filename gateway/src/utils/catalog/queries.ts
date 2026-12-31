@@ -158,17 +158,30 @@ export function catalogHome(recentSize = 24, hotSize = 10) {
   const hot = db
     .prepare(`SELECT ${LIST_COLUMNS} FROM vod ORDER BY ${HITS_EXPR} DESC LIMIT ?`)
     .all(hotSize);
-  return { recent: recent.map(mapListItem), hot: hot.map(mapListItem) };
+  // 今日更新数：以服务器本地时区当天零点为界（部署机为国内时区，与 vidhub 类站点口径一致）
+  const todayStart = new Date().setHours(0, 0, 0, 0);
+  const todayCount =
+    db.prepare(`SELECT COUNT(*) AS c FROM vod WHERE updated_at >= ?`).get(todayStart)?.c ?? 0;
+  return { recent: recent.map(mapListItem), hot: hot.map(mapListItem), todayCount };
 }
 
-export function catalogRank(range: "week" | "month" | "all" = "week", size = 20) {
+export function catalogRank(range: "week" | "month" | "all" = "week", size = 20, type?: string) {
   const db = getCatalogDb();
   const windows: Record<string, number> = { week: 7, month: 30, all: 0 };
   const days = windows[range] ?? 7;
-  const where = days > 0 ? `WHERE updated_at >= ?` : "";
-  const since = days > 0 ? Date.now() - days * 24 * 3600 * 1000 : 0;
+  const clauses: string[] = [];
+  const args: unknown[] = [];
+  if (days > 0) {
+    clauses.push("updated_at >= ?");
+    args.push(Date.now() - days * 24 * 3600 * 1000);
+  }
+  if (type) {
+    clauses.push("type = ?");
+    args.push(type);
+  }
+  const where = clauses.length > 0 ? `WHERE ${clauses.join(" AND ")}` : "";
   const rows = db
     .prepare(`SELECT ${LIST_COLUMNS} FROM vod ${where} ORDER BY ${HITS_EXPR} DESC LIMIT ?`)
-    .all(...(days > 0 ? [since, size] : [size]));
+    .all(...args, size);
   return { range, list: rows.map(mapListItem) };
 }

@@ -110,7 +110,13 @@
     "catalog": {
       "recent": "最近更新",
       "hot": "热门热播",
-      "seeAll": "进入片库"
+      "seeAll": "进入片库",
+      "hotNow": "正在热播",
+      "todayUpdates": "今日更新：{{count}} 部",
+      "latest": "最新更新",
+      "more": "更多{{type}}",
+      "monthlyRank": "{{type}}月榜",
+      "playNow": "立即播放"
     },
     "continueWatching": {
       "sectionTitle": "继续观看"
