@@ -112,7 +112,7 @@ export function Navigation(props: NavigationProps) {
           top: `${bannerHeight}px`,
         }}>
         <div className="fixed left-0 right-0">
-          {/* 第一行：品牌 + 搜索 + 观看记录 + 设置 */}
+          {/* 第一行：品牌 + 搜索 + 观看记录/设置（图标，避免挤压搜索框） */}
           <div className="px-4 ssm:px-7 pt-3 flex items-center gap-2 ssm:gap-4">
             <Link className="block tabbable flex-shrink-0 rounded-full text-xs ssm:text-base" to="/">
               <BrandPill clickable />
@@ -127,12 +127,28 @@ export function Navigation(props: NavigationProps) {
               />
               <Icon icon={Icons.SEARCH} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/60" />
             </div>
-            <div className="pointer-events-auto flex flex-shrink-0 items-center gap-0.5 ssm:gap-1">
-              <Link to="/history" className={classNames(linkClass(location.pathname === "/history"), "px-2 ssm:px-3")}>
-                {t("nav.history")}
+            <div className="pointer-events-auto flex flex-shrink-0 items-center gap-1">
+              <Link
+                to="/history"
+                title={t("nav.history")}
+                className={classNames(
+                  "tabbable flex h-9 w-9 items-center justify-center rounded-full transition-colors",
+                  location.pathname === "/history"
+                    ? "bg-white/15 text-white"
+                    : "text-white/80 hover:bg-white/10 hover:text-white",
+                )}>
+                <Icon icon={Icons.CLOCK} />
               </Link>
-              <Link to="/settings" className={classNames(linkClass(location.pathname === "/settings"), "px-2 ssm:px-3")}>
-                {t("nav.settings")}
+              <Link
+                to="/settings"
+                title={t("nav.settings")}
+                className={classNames(
+                  "tabbable flex h-9 w-9 items-center justify-center rounded-full transition-colors",
+                  location.pathname === "/settings"
+                    ? "bg-white/15 text-white"
+                    : "text-white/80 hover:bg-white/10 hover:text-white",
+                )}>
+                <Icon icon={Icons.GEAR} />
               </Link>
             </div>
           </div>
