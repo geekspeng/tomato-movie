@@ -5,10 +5,10 @@ ENV PATH="$PNPM_HOME:$PATH"
 RUN corepack enable
 
 # workspace manifests first for layer caching
-# 构建上下文必须是仓库根目录：docker build -f apps/web/Dockerfile .
+# 构建上下文必须是仓库根目录：docker build -f web/Dockerfile .
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/providers/package.json packages/providers/
-COPY apps/web/package.json apps/web/
+COPY web/package.json web/
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
 ARG PWA_ENABLED="false"
@@ -49,11 +49,11 @@ ENV VITE_ALLOW_AUTOPLAY=${ALLOW_AUTOPLAY}
 COPY packages/providers packages/providers
 RUN pnpm --filter @tomato-movie/providers build
 
-COPY apps/web apps/web
+COPY web web
 RUN pnpm --filter @tomato-movie/web build
 
 # production environment
 FROM nginx:stable-alpine
-COPY --from=build /app/apps/web/dist /usr/share/nginx/html
+COPY --from=build /app/web/dist /usr/share/nginx/html
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]

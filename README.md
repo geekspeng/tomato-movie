@@ -6,13 +6,11 @@
 
 ```
 tomato-movie/
-├── apps/
-│   └── web/        # 前端 React SPA（原 movie-web 定制 fork）
-└── packages/
-    └── providers/  # 资源站抓取库（@tomato-movie/providers，含非凡源）
+├── web/        # 前端 React SPA（原 movie-web 定制 fork）
+└── providers/  # 资源站抓取库（@tomato-movie/providers，含非凡源）
 ```
 
-账号后端与 CORS 代理不在本仓库内：前端通过 `VITE_BACKEND_URL` / `VITE_CORS_PROXY_URL` 指向已部署的实例即可。
+前端是纯静态 SPA，可部署到 Cloudflare Pages / Vercel / Netlify / nginx 等。账号后端与 CORS 代理不在本仓库内：通过 `VITE_BACKEND_URL` / `VITE_CORS_PROXY_URL` 指向已部署实例即可。
 
 ## 命令
 
@@ -35,14 +33,21 @@ pnpm --filter @tomato-movie/providers cli
 
 ## 配置
 
-复制 `apps/web/example.env` 为 `apps/web/.env`，填入 `VITE_TMDB_READ_API_KEY`、`VITE_CORS_PROXY_URL`、`VITE_APP_DOMAIN`。播放必需 TMDB key 和 CORS 代理。
+复制 `web/example.env` 为 `web/.env`，填入 `VITE_TMDB_READ_API_KEY`、`VITE_CORS_PROXY_URL`、`VITE_APP_DOMAIN`。播放必需 TMDB key 和 CORS 代理。
 
 ## Docker
 
 使用仓库根目录作为构建上下文：
 
 ```bash
-docker build -f apps/web/Dockerfile -t tomato-movie-web .
+docker build -f web/Dockerfile -t tomato-movie-web .
 ```
 
 或使用根目录 `docker-compose.yaml`。
+
+## 部署到 Cloudflare Pages
+
+- 构建命令：`pnpm --filter @tomato-movie/web build`（仓库根目录作为项目根）
+- 输出目录：`web/dist`
+- 环境变量：在面板配置 `VITE_TMDB_READ_API_KEY`、`VITE_CORS_PROXY_URL`、`VITE_APP_DOMAIN` 等
+- 默认使用 HashRouter，无需 SPA 重写规则；若启用 `NORMAL_ROUTER=true`，在 `web/public/_redirects` 添加 `/* /index.html 200`
