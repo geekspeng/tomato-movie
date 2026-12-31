@@ -18,7 +18,6 @@ import { useIsMobile } from "@/hooks/useIsMobile";
 import { useSettingsState } from "@/hooks/useSettingsState";
 import { AccountActionsPart } from "@/pages/parts/settings/AccountActionsPart";
 import { AccountEditPart } from "@/pages/parts/settings/AccountEditPart";
-import { CaptionsPart } from "@/pages/parts/settings/CaptionsPart";
 import { ConnectionsPart } from "@/pages/parts/settings/ConnectionsPart";
 import { DeviceListPart } from "@/pages/parts/settings/DeviceListPart";
 import { SidebarPart } from "@/pages/parts/settings/SidebarPart";
@@ -250,9 +249,6 @@ export function SettingsPage() {
         </div>
         <div id="settings-appearance" className="mt-48">
           <ThemePart active={previewTheme ?? "default"} inUse={activeTheme ?? "default"} setTheme={setThemeWithPreview} />
-        </div>
-        <div id="settings-captions" className="mt-48">
-          <CaptionsPart styling={state.subtitleStyling.state} setStyling={state.subtitleStyling.set} />
         </div>
         <div id="settings-connection" className="mt-48">
           <ConnectionsPart proxyUrls={state.proxyUrls.state} setProxyUrls={state.proxyUrls.set} />

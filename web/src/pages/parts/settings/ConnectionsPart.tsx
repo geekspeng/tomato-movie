@@ -1,11 +1,10 @@
 import { Dispatch, SetStateAction, useCallback } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/buttons/Button";
 import { Toggle } from "@/components/buttons/Toggle";
 import { Icon, Icons } from "@/components/Icon";
 import { SettingsCard } from "@/components/layout/SettingsCard";
-import { MwLink } from "@/components/text/Link";
 import { AuthInputBox } from "@/components/text-inputs/AuthInputBox";
 import { Divider } from "@/components/utils/Divider";
 import { Heading1 } from "@/components/utils/Text";
@@ -45,11 +44,6 @@ function ProxyEdit({ proxyUrls, setProxyUrls }: ProxyEditProps) {
       <div className="flex justify-between items-center gap-4">
         <div className="my-3">
           <p className="text-white font-bold mb-3">{t("settings.connections.workers.label")}</p>
-          <p className="max-w-[20rem] font-medium">
-            <Trans i18nKey="settings.connections.workers.description">
-              <MwLink to="https://movie-web.github.io/docs/proxy/deploy">Proxy documentation</MwLink>
-            </Trans>
-          </p>
         </div>
         <div>
           <Toggle onClick={() => setProxyUrls((s) => (s === null ? [] : null))} enabled={proxyUrls !== null} />

@@ -99,9 +99,6 @@ export function LinksDropdown(props: { children: React.ReactNode }) {
           <DropdownLink href="/settings" icon={Icons.SETTINGS}>
             {t("navigation.menu.settings")}
           </DropdownLink>
-          <DropdownLink href="/about" icon={Icons.CIRCLE_QUESTION}>
-            {t("navigation.menu.about")}
-          </DropdownLink>
           {deviceName ? (
             <DropdownLink className="!text-type-danger opacity-75 hover:opacity-100" icon={Icons.LOGOUT} onClick={logout}>
               {t("navigation.menu.logout")}
