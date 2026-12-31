@@ -20,6 +20,7 @@ import { LanguageProvider } from "@/stores/language";
 const DeveloperPage = lazy(() => import("@/pages/DeveloperPage"));
 const TestView = lazy(() => import("@/pages/developer/TestView"));
 const LibraryPage = lazy(() => import("@/pages/LibraryPage"));
+const HistoryPage = lazy(() => import("@/pages/HistoryPage"));
 const DetailPage = lazy(() => import("@/pages/DetailPage"));
 const PlayerView = lazyWithPreload(() => import("@/pages/PlayerView"));
 const SettingsPage = lazyWithPreload(() => import("@/pages/Settings"));
@@ -116,6 +117,14 @@ function App() {
           element={
             <Suspense fallback={null}>
               <LibraryPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/history"
+          element={
+            <Suspense fallback={null}>
+              <HistoryPage />
             </Suspense>
           }
         />

@@ -599,5 +599,15 @@
     "episodeNumber": "第{{n}}集",
     "loadFailed": "加载失败，请重试。",
     "retry": "重试"
+  },
+  "nav": {
+    "home": "首页",
+    "history": "观看记录",
+    "settings": "设置"
+  },
+  "history": {
+    "title": "观看记录",
+    "empty": "还没有观看记录",
+    "localOnly": "观看记录仅保存在本浏览器中"
   }
 }

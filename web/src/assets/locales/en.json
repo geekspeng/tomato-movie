@@ -601,5 +601,15 @@
     "episodeNumber": "E{{n}}",
     "loadFailed": "Failed to load, please retry.",
     "retry": "Retry"
+  },
+  "nav": {
+    "home": "Home",
+    "history": "History",
+    "settings": "Settings"
+  },
+  "history": {
+    "title": "Watch History",
+    "empty": "No watch history yet",
+    "localOnly": "Watch history is stored only in this browser"
   }
 }
