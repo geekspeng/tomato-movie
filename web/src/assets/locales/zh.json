@@ -626,13 +626,21 @@
   "calendar": {
     "title": "追剧日历",
     "subtitle": "收藏的剧集近期更新日程（近3天 ~ 未来10天）",
-    "today": "今天 · {{date}}日 {{weekday}}",
-    "day": "{{month}}月{{date}}日 {{weekday}}",
     "updated": "已更新",
     "upcoming": "待更新",
     "episode": "第{{season}}季 第{{episode}}集",
     "empty": "近两周内追的剧没有更新安排",
     "noFollowing": "还没有收藏剧集，去片库收藏想追的剧吧",
-    "loadFailed": "日程加载失败，请稍后重试"
+    "loadFailed": "日程加载失败，请稍后重试",
+    "d0": "周日",
+    "d1": "周一",
+    "d2": "周二",
+    "d3": "周三",
+    "d4": "周四",
+    "d5": "周五",
+    "d6": "周六",
+    "weekRange": "{{start}} – {{end}}",
+    "todayBadge": "今天",
+    "emptyDay": "这一天没有更新"
   }
 }

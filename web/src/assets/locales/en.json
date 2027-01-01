@@ -628,13 +628,21 @@
   "calendar": {
     "title": "Calendar",
     "subtitle": "Upcoming air dates for bookmarked shows (past 3 ~ next 10 days)",
-    "today": "Today · {{date}} {{weekday}}",
-    "day": "{{month}}/{{date}} {{weekday}}",
     "updated": "Aired",
     "upcoming": "Upcoming",
     "episode": "S{{season}} E{{episode}}",
     "empty": "No air dates for your shows in the next two weeks",
     "noFollowing": "No bookmarked shows yet — bookmark shows to see their schedule here",
-    "loadFailed": "Failed to load schedule, please retry"
+    "loadFailed": "Failed to load schedule, please retry",
+    "d0": "Sun",
+    "d1": "Mon",
+    "d2": "Tue",
+    "d3": "Wed",
+    "d4": "Thu",
+    "d5": "Fri",
+    "d6": "Sat",
+    "weekRange": "{{start}} – {{end}}",
+    "todayBadge": "Today",
+    "emptyDay": "No updates on this day"
   }
 }

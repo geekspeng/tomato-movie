@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import { getCatalogUrl, proxiedTmdbImage } from "@/backend/helpers/catalogApi";
 import { TMDBContentTypes } from "@/backend/metadata/types/tmdb";
 import { getEpisodes, getMediaDetails, mediaItemToId } from "@/backend/metadata/tmdb";
+import { Icon, Icons } from "@/components/Icon";
 import { WideContainer } from "@/components/layout/WideContainer";
 import { HomeLayout } from "@/pages/layouts/HomeLayout";
 import { useBookmarkStore } from "@/stores/bookmarks";
@@ -20,8 +21,8 @@ interface CalendarEntry {
   episodeNumber: number;
 }
 
-const PAST_DAYS = 3;
-const FUTURE_DAYS = 10;
+const FETCH_BACK_DAYS = 28;
+const FETCH_FORWARD_DAYS = 28;
 
 function toDateKey(d: Date): string {
   const m = `${d.getMonth() + 1}`.padStart(2, "0");
@@ -29,20 +30,27 @@ function toDateKey(d: Date): string {
   return `${d.getFullYear()}-${m}-${day}`;
 }
 
+/** 本周的周一（时区安全：都基于当天零点） */
+function getMonday(d: Date): Date {
+  const day = d.getDay(); // 0=周日
+  const monday = new Date(d.getTime());
+  monday.setDate(d.getDate() - ((day + 6) % 7));
+  return monday;
+}
+
 /**
- * 追剧日历：基于收藏的剧集，从 TMDB 拉取最近季的分集播出日期，
- * 聚合出近两周的更新日程（已更新可直达播放）。
+ * 追剧日历（B 站时间表式）：按周 tab 查看，默认选中今天。
+ * 数据=收藏剧集最近两季的 TMDB 分集播出日期。
  */
 export default function CalendarPage() {
   const { t, i18n } = useTranslation();
   const bookmarks = useBookmarkStore((s) => s.bookmarks);
   const [entries, setEntries] = useState<CalendarEntry[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [weekOffset, setWeekOffset] = useState(0);
+  const [dayIndex, setDayIndex] = useState((new Date().getDay() + 6) % 7); // 0=周一
 
-  const bookmarkList = useMemo(
-    () => Object.entries(bookmarks).map(([id, item]) => ({ ...item, id })),
-    [bookmarks],
-  );
+  const bookmarkList = useMemo(() => Object.entries(bookmarks).map(([id, item]) => ({ ...item, id })), [bookmarks]);
   const enabled = !!getCatalogUrl();
 
   useEffect(() => {
@@ -55,20 +63,22 @@ export default function CalendarPage() {
       const output: CalendarEntry[] = [];
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      const min = today.getTime() - PAST_DAYS * 86400000;
-      const max = today.getTime() + FUTURE_DAYS * 86400000;
+      const min = today.getTime() - FETCH_BACK_DAYS * 86400000;
+      const max = today.getTime() + FETCH_FORWARD_DAYS * 86400000;
 
-      // 每部收藏剧集：取详情 → 最近一季有集数的季 → 拉分集播出日期
       await Promise.allSettled(
         shows.map(async (show) => {
           const id = show.id;
-          const details = await getMediaDetails<TMDBContentTypes.TV, {
-            seasons: Array<{ season_number: number; episode_count: number; air_date: string | null }>;
-          }>(id, TMDBContentTypes.TV);
+          const details = await getMediaDetails<
+            TMDBContentTypes.TV,
+            {
+              seasons: Array<{ season_number: number; episode_count: number; air_date: string | null }>;
+            }
+          >(id, TMDBContentTypes.TV);
           const seasons = details.seasons
             .filter((s) => s.season_number > 0 && s.episode_count > 0)
             .sort((a, b) => b.season_number - a.season_number)
-            .slice(0, 2); // 只看最近两季，避免长剧全量拉取
+            .slice(0, 2);
           for (const season of seasons) {
             const episodes = await getEpisodes(id, season.season_number);
             episodes.forEach((ep) => {
@@ -100,24 +110,42 @@ export default function CalendarPage() {
     };
   }, [enabled, bookmarkList]);
 
-  const grouped = useMemo(() => {
+  const todayKey = toDateKey(new Date());
+  const mondayBase = useMemo(() => getMonday(new Date()), []);
+
+  // 当前选中周的 7 天
+  const weekDays = useMemo(() => {
+    const start = new Date(mondayBase.getTime() + weekOffset * 7 * 86400000);
+    return Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(start.getTime() + i * 86400000);
+      return { date: d, key: toDateKey(d) };
+    });
+  }, [mondayBase, weekOffset]);
+
+  const byDate = useMemo(() => {
     const map = new Map<string, CalendarEntry[]>();
     (entries ?? []).forEach((entry) => {
       const list = map.get(entry.date) ?? [];
       list.push(entry);
       map.set(entry.date, list);
     });
-    return Array.from(map.entries());
+    return map;
   }, [entries]);
 
-  const todayKey = toDateKey(new Date());
-  const dateLabel = (date: string) => {
-    const d = new Date(`${date}T00:00:00`);
-    const locale = i18n.language || "zh";
-    const weekday = d.toLocaleDateString(locale, { weekday: "short" });
-    if (date === todayKey) return t("calendar.today", { date: d.getDate(), weekday });
-    return t("calendar.day", { month: d.getMonth() + 1, date: d.getDate(), weekday });
-  };
+  const selectedKey = weekDays[Math.min(dayIndex, 6)]?.key ?? "";
+  const selectedList = byDate.get(selectedKey) ?? [];
+
+  const weekdayLabel = (jsDay: number) => t(`calendar.d${jsDay}`);
+  const weekRangeLabel = t("calendar.weekRange", {
+    start: `${weekDays[0].date.getMonth() + 1}/${weekDays[0].date.getDate()}`,
+    end: `${weekDays[6].date.getMonth() + 1}/${weekDays[6].date.getDate()}`,
+  });
+
+  const dayTabClass = (selected: boolean, isToday: boolean) =>
+    classNames(
+      "tabbable flex flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 transition-colors flex-1",
+      selected ? "bg-theme-primary text-white" : isToday ? "text-theme-primary hover:bg-white/5" : "text-type-secondary hover:bg-white/5 hover:text-type-text",
+    );
 
   return (
     <HomeLayout showBg>
@@ -126,7 +154,7 @@ export default function CalendarPage() {
       </Helmet>
       <WideContainer ultraWide>
         <h1 className="mb-2 mt-40 text-3xl font-bold text-type-text md:mt-28">{t("calendar.title")}</h1>
-        <p className="mb-8 text-sm text-type-secondary">{t("calendar.subtitle")}</p>
+        <p className="mb-6 text-sm text-type-secondary">{t("calendar.subtitle")}</p>
 
         {failed ? (
           <p className="py-24 text-center text-type-secondary">{t("calendar.loadFailed")}</p>
@@ -136,50 +164,78 @@ export default function CalendarPage() {
           </div>
         ) : bookmarkList.filter((item) => item.type === "show").length === 0 ? (
           <p className="py-24 text-center text-type-secondary">{t("calendar.noFollowing")}</p>
-        ) : entries.length === 0 ? (
-          <p className="py-24 text-center text-type-secondary">{t("calendar.empty")}</p>
         ) : (
           <div className="mb-16">
-            {grouped.map(([date, list]) => {
-              const aired = date <= todayKey;
-              return (
-                <div key={date} className="mb-8">
-                  <div className="mb-3 flex items-center gap-3">
-                    <h2 className={classNames("text-lg font-bold", aired ? "text-type-secondary" : "text-type-text")}>
-                      {dateLabel(date)}
-                    </h2>
-                    <span
+            {/* 周切换 */}
+            <div className="mb-3 flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() => setWeekOffset((w) => w - 1)}
+                className="tabbable flex h-8 w-8 items-center justify-center rounded-full text-type-secondary transition-colors hover:bg-white/10 hover:text-type-text">
+                <Icon icon={Icons.CHEVRON_LEFT} />
+              </button>
+              <p className="text-sm font-bold text-type-text">{weekRangeLabel}</p>
+              <button
+                type="button"
+                onClick={() => setWeekOffset((w) => w + 1)}
+                className="tabbable flex h-8 w-8 items-center justify-center rounded-full text-type-secondary transition-colors hover:bg-white/10 hover:text-type-text">
+                <Icon icon={Icons.CHEVRON_RIGHT} />
+              </button>
+            </div>
+
+            {/* 星期 tab 行（B 站时间表式，默认选中今天） */}
+            <div className="mb-4 grid grid-cols-7 gap-1">
+              {weekDays.map((day, i) => {
+                const jsDay = day.date.getDay(); // 0=周日
+                const isToday = day.key === todayKey;
+                const selected = i === Math.min(dayIndex, 6);
+                const count = (byDate.get(day.key) ?? []).length;
+                return (
+                  <button key={day.key} type="button" onClick={() => setDayIndex(i)} className={dayTabClass(selected, isToday && !selected)}>
+                    <span className="text-xs font-semibold">{weekdayLabel(jsDay)}</span>
+                    <span className="text-[11px] opacity-80">{isToday ? t("calendar.todayBadge") : `${day.date.getMonth() + 1}/${day.date.getDate()}`}</span>
+                    {count > 0 ? (
+                      <span className={classNames("h-1 w-1 rounded-full", selected ? "bg-white/90" : isToday ? "bg-buttons-purple" : "bg-type-secondary/60")} />
+                    ) : (
+                      <span className="h-1 w-1" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* 选中日期的更新列表 */}
+            {selectedList.length === 0 ? (
+              <p className="py-16 text-center text-type-secondary">{t("calendar.emptyDay")}</p>
+            ) : (
+              <div className="flex flex-col gap-2">
+                {selectedList.map((entry, i) => {
+                  const aired = entry.date <= todayKey;
+                  return (
+                    <Link
+                      key={`${entry.tmdbId}-${entry.seasonNumber}-${entry.episodeNumber}-${i}`}
+                      to={aired ? `/media/${encodeURIComponent(mediaItemToId({ id: entry.tmdbId, type: "show", title: entry.title }))}` : "#"}
                       className={classNames(
-                        "rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                        aired ? "bg-utils-divider/60 text-type-secondary" : "bg-buttons-purple text-white",
+                        "flex items-center gap-3 rounded-xl border border-utils-divider/40 bg-background-main p-3 transition-colors",
+                        aired ? "tabbable hover:bg-white/5" : "",
                       )}>
-                      {aired ? t("calendar.updated") : t("calendar.upcoming")}
-                    </span>
-                  </div>
-                  <div className="flex flex-col gap-2">
-                    {list.map((entry, i) => (
-                      <Link
-                        key={`${entry.tmdbId}-${entry.seasonNumber}-${entry.episodeNumber}-${i}`}
-                        to={aired ? `/media/${encodeURIComponent(mediaItemToId({ id: entry.tmdbId, type: "show", title: entry.title }))}` : "#"}
+                      {entry.poster ? <img src={entry.poster} alt={entry.title} className="h-16 w-11 flex-shrink-0 rounded-md object-cover" /> : null}
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-bold text-type-text">{entry.title}</p>
+                        <p className="text-xs text-type-secondary">{t("calendar.episode", { season: entry.seasonNumber, episode: entry.episodeNumber })}</p>
+                      </div>
+                      <span
                         className={classNames(
-                          "flex items-center gap-3 rounded-xl border border-utils-divider/40 bg-background-main p-3 transition-colors",
-                          aired ? "tabbable hover:bg-white/5" : "",
+                          "flex-shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                          aired ? "bg-utils-divider/60 text-type-secondary" : "bg-buttons-purple text-white",
                         )}>
-                        {entry.poster ? (
-                          <img src={entry.poster} alt={entry.title} className="h-16 w-11 flex-shrink-0 rounded-md object-cover" />
-                        ) : null}
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-bold text-type-text">{entry.title}</p>
-                          <p className="text-xs text-type-secondary">
-                            {t("calendar.episode", { season: entry.seasonNumber, episode: entry.episodeNumber })}
-                          </p>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
+                        {aired ? t("calendar.updated") : t("calendar.upcoming")}
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
       </WideContainer>
