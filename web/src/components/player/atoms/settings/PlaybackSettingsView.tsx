@@ -7,13 +7,13 @@ import { usePlayerStore } from "@/stores/player/store";
 
 function ButtonList(props: { options: number[]; selected: number; onClick: (v: any) => void }) {
   return (
-    <div className="grid grid-cols-3 gap-1 rounded-lg bg-video-context-buttons-list p-1">
+    <div className="flex flex-col gap-0.5">
       {props.options.map((option) => {
         return (
           <button
             type="button"
             className={classNames(
-              "rounded-md px-2 py-1.5 text-center text-sm tabbable",
+              "rounded-lg px-3 py-2 text-left text-sm tabbable transition-colors",
               props.selected === option
                 ? "bg-video-context-buttons-active font-semibold text-white"
                 : "text-video-context-type-main hover:bg-video-context-hoverColor",

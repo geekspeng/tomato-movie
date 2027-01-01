@@ -1,8 +1,11 @@
+import classNames from "classnames";
 import { ReactNode, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { getCachedMetadata } from "@/backend/helpers/providerApi";
 import { Loading } from "@/components/layout/Loading";
+import { Spinner } from "@/components/layout/Spinner";
+import { Icon, Icons } from "@/components/Icon";
 import { useEmbedScraping, useSourceScraping } from "@/components/player/hooks/useSourceSelection";
 import { Menu } from "@/components/player/internals/ContextMenu";
 import { SelectableLink } from "@/components/player/internals/ContextMenu/Links";
@@ -85,16 +88,31 @@ export function EmbedSelectionView({ sourceId, id }: EmbedSelectionViewProps) {
   );
 }
 
-/** 片库直连线路：点击原地切换，不跳转 embeds 页；条目自带加载/失败反馈 */
+/** 片库直连线路：点击原地切换，不跳转 embeds 页；条目自带加载/失败反馈。选中=主题色高亮 */
 function CatalogLineOption(props: { id: string; name: string; routerId: string; selected: boolean; onChoose?: (id: string) => void }) {
   const { run, loading, errored } = useSourceScraping(props.id, props.routerId);
   return (
-    <SelectableLink loading={loading} error={errored} selected={props.selected} onClick={() => {
-      props.onChoose?.(props.id);
-      run();
-    }}>
-      {props.name}
-    </SelectableLink>
+    <button
+      type="button"
+      onClick={() => {
+        props.onChoose?.(props.id);
+        run();
+      }}
+      className={classNames(
+        "flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors",
+        props.selected
+          ? "bg-video-context-buttons-active font-semibold text-white"
+          : "text-video-context-type-main hover:bg-video-context-hoverColor",
+      )}>
+      <span className="min-w-0 truncate">{props.name}</span>
+      {loading ? (
+        <Spinner className="flex-shrink-0 text-lg" />
+      ) : errored ? (
+        <span className="flex flex-shrink-0 items-center text-video-context-error">
+          <Icon className="ml-2" icon={Icons.WARNING} />
+        </span>
+      ) : null}
+    </button>
   );
 }
 
@@ -120,15 +138,21 @@ export function SourceSelectionView({ id, onChoose }: SourceSelectionViewProps) 
           v.id.startsWith("catalog-") ? (
             <CatalogLineOption key={v.id} id={v.id} name={v.name} routerId={id} selected={v.id === currentSourceId} onChoose={onChoose} />
           ) : (
-            <SelectableLink
+            <button
               key={v.id}
+              type="button"
               onClick={() => {
                 onChoose?.(v.id);
                 router.navigate("/source/embeds");
               }}
-              selected={v.id === currentSourceId}>
+              className={classNames(
+                "flex w-full items-center rounded-lg px-3 py-2 text-left text-sm transition-colors",
+                v.id === currentSourceId
+                  ? "bg-video-context-buttons-active font-semibold text-white"
+                  : "text-video-context-type-main hover:bg-video-context-hoverColor",
+              )}>
               {v.name}
-            </SelectableLink>
+            </button>
           ),
         )}
       </Menu.Section>

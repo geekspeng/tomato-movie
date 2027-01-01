@@ -241,7 +241,7 @@ export const defaultTheme = {
         },
 
         saveBar: {
-          background: tokens.shade.c800,
+          background: tokens.shade.c900,
         },
       },
 

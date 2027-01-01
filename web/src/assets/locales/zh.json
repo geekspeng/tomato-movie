@@ -305,7 +305,7 @@
         "title": "下载"
       },
       "episodes": {
-        "button": "分集",
+        "button": "选集",
         "emptyState": "该季暂无剧集，请稍后再来！",
         "episodeBadge": "第{{episode}}集",
         "loadingError": "加载分季时发生错误",
