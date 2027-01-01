@@ -11,8 +11,8 @@ export function Pip() {
   if (!canPictureInPicture() && !canWebkitPictureInPicture()) return null;
 
   return (
-    <VideoPlayerButton onClick={() => display?.togglePictureInPicture()} className="px-3">
-      <span className="text-sm font-bold text-white">{t("player.pipLabel")}</span>
+    <VideoPlayerButton onClick={() => display?.togglePictureInPicture()} className="px-2">
+      <span className="text-[13px] font-semibold text-white">{t("player.pipLabel")}</span>
     </VideoPlayerButton>
   );
 }

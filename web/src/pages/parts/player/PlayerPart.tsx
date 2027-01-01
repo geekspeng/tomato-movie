@@ -92,7 +92,7 @@ export function PlayerPart(props: PlayerPartProps) {
               </>
             ) : null}
           </Player.LeftSideControls>
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-1.5">
             <Player.Episodes />
             {status === playerStatus.PLAYING ? (
               <>
@@ -103,18 +103,16 @@ export function PlayerPart(props: PlayerPartProps) {
             ) : null}
             {status === playerStatus.PLAYBACK_ERROR || status === playerStatus.PLAYING ? <Player.SettingsSpeedButton /> : null}
             {status === playerStatus.PLAYBACK_ERROR || status === playerStatus.PLAYING ? <Player.SettingsSourceButton /> : null}
-            <Player.Settings />
             <Player.Fullscreen />
           </div>
         </div>
-        <div className="grid grid-cols-[2.5rem,1fr,2.5rem] gap-3 lg:hidden">
+        <div className="grid grid-cols-[2.5rem,1fr,auto] items-center gap-2 lg:hidden">
           <div />
-          <div className="flex justify-center space-x-3">
+          <div className="flex justify-center space-x-1">
             {status === playerStatus.PLAYING ? <Player.Pip /> : null}
             <Player.Episodes />
             {status === playerStatus.PLAYING ? <Player.SettingsSpeedButton /> : null}
             {status === playerStatus.PLAYING ? <Player.SettingsSourceButton /> : null}
-            <Player.Settings />
           </div>
           <div>
             <Player.Fullscreen />

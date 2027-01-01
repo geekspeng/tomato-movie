@@ -86,8 +86,8 @@ export function SettingsSourceButton() {
   const router = useOverlayRouter("settings");
   return (
     <OverlayAnchor id={router.id}>
-      <VideoPlayerButton onClick={() => router.open("/source")} className="px-3">
-        <span className="text-sm font-bold text-white">线路</span>
+      <VideoPlayerButton onClick={() => router.open("/source")} className="px-2">
+        <span className="text-[13px] font-semibold text-white">线路</span>
       </VideoPlayerButton>
     </OverlayAnchor>
   );
@@ -98,8 +98,8 @@ export function SettingsSpeedButton() {
   const router = useOverlayRouter("settings");
   return (
     <OverlayAnchor id={router.id}>
-      <VideoPlayerButton onClick={() => router.open("/playback")} className="px-3">
-        <span className="text-sm font-bold text-white">倍速</span>
+      <VideoPlayerButton onClick={() => router.open("/playback")} className="px-2">
+        <span className="text-[13px] font-semibold text-white">倍速</span>
       </VideoPlayerButton>
     </OverlayAnchor>
   );

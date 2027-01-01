@@ -158,7 +158,7 @@ function EpisodesView({
   return (
     <Menu.CardWithScrollable>
       <Menu.BackLink onClick={goBack} rightSide={<span>{loadingState?.value?.season.title || t("player.menus.episodes.loadingTitle")}</span>}>
-        <span className="text-sm font-bold text-white">{t("player.menus.episodes.button")}</span>
+        <span className="text-[13px] font-semibold text-white">{t("player.menus.episodes.button")}</span>
       </Menu.BackLink>
       {content}
     </Menu.CardWithScrollable>
@@ -220,8 +220,8 @@ export function Episodes() {
 
   return (
     <OverlayAnchor id={router.id}>
-      <VideoPlayerButton onClick={() => router.open("/episodes")} className="px-3">
-        <span className="text-sm font-bold text-white">{t("player.menus.episodes.button")}</span>
+      <VideoPlayerButton onClick={() => router.open("/episodes")} className="px-2">
+        <span className="text-[13px] font-semibold text-white">{t("player.menus.episodes.button")}</span>
       </VideoPlayerButton>
     </OverlayAnchor>
   );

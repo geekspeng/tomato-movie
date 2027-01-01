@@ -9,8 +9,8 @@ export function Fullscreen() {
   const display = usePlayerStore((s) => s.display);
 
   return (
-    <VideoPlayerButton onClick={() => display?.toggleFullscreen()} className="px-3">
-      <span className="text-sm font-bold text-white">{isFullscreen ? t("player.exitFullscreenLabel") : t("player.fullscreenLabel")}</span>
+    <VideoPlayerButton onClick={() => display?.toggleFullscreen()} className="px-2">
+      <span className="text-[13px] font-semibold text-white">{isFullscreen ? t("player.exitFullscreenLabel") : t("player.fullscreenLabel")}</span>
     </VideoPlayerButton>
   );
 }
