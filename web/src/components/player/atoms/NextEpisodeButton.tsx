@@ -167,7 +167,7 @@ export function NextEpisodeButton(props: { controlsShowing: boolean; onChange?: 
   );
 }
 
-/** 底栏下一集图标（进度条左侧），仅剧集且有下一集时显示 */
+/** 底栏下一集按钮（进度条左侧），仅剧集且有下一集时显示 */
 export function NextEpisodeBar() {
   const { t } = useTranslation();
   const metaType = usePlayerStore((s) => s.meta?.type);
@@ -176,11 +176,9 @@ export function NextEpisodeBar() {
   if (metaType !== "show" || !meta?.episode || !nextEp) return null;
 
   return (
-    <VideoPlayerButton
-      onClick={loadNextEpisode}
-      title={t("player.nextEpisode.next")}
-      iconSizeClass="text-[22px]">
+    <VideoPlayerButton onClick={loadNextEpisode} title={t("player.nextEpisode.next")} className="px-2">
       <Icon icon={Icons.SKIP_FORWARD} />
+      <span className="text-[13px] font-semibold text-white">下一集</span>
     </VideoPlayerButton>
   );
 }
