@@ -115,7 +115,6 @@ export function SourceSelectionView({ id, onChoose }: SourceSelectionViewProps) 
 
   return (
     <>
-      <Menu.Title>{t("player.menus.sources.title")}</Menu.Title>
       <Menu.Section className="pb-4">
         {sources.map((v) =>
           v.id.startsWith("catalog-") ? (

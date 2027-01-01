@@ -90,14 +90,14 @@ export function PlayerPart(props: PlayerPartProps) {
       </Player.TopControls>
 
       <Player.BottomControls show={showTargets}>
-        {/* 进度行：播放 + 下一集图标在进度条左侧，时间=已播/总时长 */}
+        {/* 进度行：播放 + 下一集图标在进度条左侧，时间在进度条右侧 */}
         <div className="flex items-center space-x-2">
           {status === playerStatus.PLAYING ? (
             <>
               <Player.Pause />
               <Player.NextEpisodeBar />
-              <Player.Time />
               <Player.ProgressBar />
+              <Player.Time />
             </>
           ) : null}
         </div>

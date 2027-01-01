@@ -175,8 +175,8 @@ export function NextEpisodeBar() {
   if (metaType !== "show" || !meta?.episode || !nextEp) return null;
 
   return (
-    <VideoPlayerButton onClick={loadNextEpisode} title={t("player.nextEpisode.next")} className="px-2">
-      <span className="text-[13px] font-semibold text-white">下一集</span>
+    <VideoPlayerButton onClick={loadNextEpisode} title={t("player.nextEpisode.next")} iconSizeClass="text-[22px]">
+      <Icon icon={Icons.SKIP_EPISODE} />
     </VideoPlayerButton>
   );
 }

@@ -1,6 +1,5 @@
 import classNames from "classnames";
 import { useCallback } from "react";
-import { useTranslation } from "react-i18next";
 
 import { Menu } from "@/components/player/internals/ContextMenu";
 import { useOverlayRouter } from "@/hooks/useOverlayRouter";
@@ -25,26 +24,25 @@ function ButtonList(props: { options: number[]; selected: number; onClick: (v: a
 }
 
 export function PlaybackSettingsView({ id }: { id: string }) {
-  const { t } = useTranslation();
   const router = useOverlayRouter(id);
   const playbackRate = usePlayerStore((s) => s.mediaPlaying.playbackRate);
   const display = usePlayerStore((s) => s.display);
 
+  // 一级直选：点速度立即生效并关闭浮层
   const setPlaybackRate = useCallback(
     (v: number) => {
       display?.setPlaybackRate(v);
+      router.close();
     },
-    [display],
+    [display, router],
   );
 
   const options = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2];
 
   return (
     <>
-      <Menu.Title>{t("player.menus.playback.title")}</Menu.Title>
       <Menu.Section>
-        <div className="space-y-4 mt-3">
-          <Menu.FieldTitle>{t("player.menus.playback.speedLabel")}</Menu.FieldTitle>
+        <div className="mt-3">
           <ButtonList options={options} selected={playbackRate} onClick={setPlaybackRate} />
         </div>
       </Menu.Section>
