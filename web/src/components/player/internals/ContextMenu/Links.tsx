@@ -33,7 +33,8 @@ export function Link(props: { rightSide?: ReactNode; clickable?: boolean; active
   const classes = classNames("flex py-2 px-3 rounded-lg w-full -ml-3", {
     "cursor-default": !props.clickable,
     "hover:bg-video-context-hoverColor hover:bg-opacity-50 cursor-pointer tabbable": props.clickable,
-    "bg-video-context-hoverColor bg-opacity-50": props.active,
+    // 选中项 = 主题色实底（与线路/倍速选中样式一致）
+    "bg-video-context-buttons-active bg-opacity-100": props.active,
   });
   const styles = { width: "calc(100% + 1.5rem)" };
 

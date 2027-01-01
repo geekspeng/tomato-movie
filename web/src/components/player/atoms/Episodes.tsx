@@ -136,8 +136,10 @@ function EpisodesView({
                   )}>
                   <span
                     className={classNames(
-                      "p-0.5 px-2 rounded inline bg-video-context-hoverColor",
-                      ep.id === meta?.episode?.tmdbId ? "text-white bg-opacity-100" : "bg-opacity-50",
+                      "p-0.5 px-2 rounded inline",
+                      ep.id === meta?.episode?.tmdbId
+                        ? "bg-white/25 text-white"
+                        : "bg-video-context-hoverColor text-video-context-type-main bg-opacity-50",
                       hasAired(ep.air_date) || ep.id === meta?.episode?.tmdbId ? "" : "!bg-opacity-25",
                     )}>
                     {t("player.menus.episodes.episodeBadge", {
@@ -157,8 +159,8 @@ function EpisodesView({
 
   return (
     <Menu.CardWithScrollable>
-      {/* 固定头：季 chips（多季时）。无标题无分段 */}
-      <div className="pb-1">
+      {/* 固定头：季 chips（多季时），加顶部内边距避免贴顶 */}
+      <div className="pb-1 pt-3">
         {seasons && seasons.length > 1 ? (
           <div className="mb-2 flex gap-1.5 overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {seasons.map((season) => (
