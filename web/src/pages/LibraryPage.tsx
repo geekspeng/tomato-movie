@@ -116,97 +116,93 @@ export default function LibraryPage() {
         <title>{t(urlType ? `library.type.${urlType}` : "library.title")}</title>
       </Helmet>
       <WideContainer ultraWide>
-        <h1 className="mb-6 mt-40 text-3xl font-bold text-type-text md:mt-28">
-          {t(urlType ? `library.type.${urlType}` : "library.title")}
-        </h1>
+        {/* 从导航点分类进来直接上筛选，不再重复大类标题（导航本身已高亮）；仅无类型的片库视图保留标题 */}
+        <div className="pt-36 md:pt-24">
+          {!urlType ? <h1 className="mb-6 text-3xl font-bold text-type-text">{t("library.title")}</h1> : null}
 
-        {/* 子类型 chips（vidhub 分类页式，cat 模糊过滤） */}
-        {urlType && GENRE_OPTIONS[urlType] ? (
-          <div className={classNames(scrollRow, "mb-3")}>
-            <button type="button" className={chipClass(cat === "")} onClick={() => setCat("")}>
+          {/* 子类型 chips（vidhub 分类页式，cat 模糊过滤） */}
+          {urlType && GENRE_OPTIONS[urlType] ? (
+            <div className={classNames(scrollRow, "mb-3")}>
+              <button type="button" className={chipClass(cat === "")} onClick={() => setCat("")}>
+                {t("library.all")}
+              </button>
+              {GENRE_OPTIONS[urlType].map((genre) => (
+                <button key={genre} type="button" className={chipClass(cat === genre)} onClick={() => setCat(genre)}>
+                  {genre}
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          {/* 地区 chips（与子类型同款展开式，不再用下拉框） */}
+          <div className={classNames(scrollRow, "mb-2")}>
+            <span className="mr-1 flex-shrink-0 text-sm text-type-secondary">{t("library.area")}</span>
+            {AREA_OPTIONS.map((option) => (
+              <button key={option || "all"} type="button" className={chipClass(area === option)} onClick={() => setArea(option)}>
+                {option || t("library.all")}
+              </button>
+            ))}
+          </div>
+
+          {/* 年份 chips */}
+          <div className={classNames(scrollRow, "mb-2")}>
+            <span className="mr-1 flex-shrink-0 text-sm text-type-secondary">{t("library.year")}</span>
+            <button type="button" className={chipClass(year === "")} onClick={() => setYear("")}>
               {t("library.all")}
             </button>
-            {GENRE_OPTIONS[urlType].map((genre) => (
-              <button key={genre} type="button" className={chipClass(cat === genre)} onClick={() => setCat(genre)}>
-                {genre}
+            {years.map((option) => (
+              <button key={option} type="button" className={chipClass(year === String(option))} onClick={() => setYear(String(option))}>
+                {option}
               </button>
             ))}
           </div>
-        ) : null}
 
-        {/* 地区 chips（与子类型同款展开式，不再用下拉框） */}
-        <div className={classNames(scrollRow, "mb-2")}>
-          <span className="mr-1 flex-shrink-0 text-sm text-type-secondary">{t("library.area")}</span>
-          {AREA_OPTIONS.map((option) => (
-            <button key={option || "all"} type="button" className={chipClass(area === option)} onClick={() => setArea(option)}>
-              {option || t("library.all")}
-            </button>
-          ))}
-        </div>
-
-        {/* 年份 chips */}
-        <div className={classNames(scrollRow, "mb-2")}>
-          <span className="mr-1 flex-shrink-0 text-sm text-type-secondary">{t("library.year")}</span>
-          <button type="button" className={chipClass(year === "")} onClick={() => setYear("")}>
-            {t("library.all")}
-          </button>
-          {years.map((option) => (
-            <button key={option} type="button" className={chipClass(year === String(option))} onClick={() => setYear(String(option))}>
-              {option}
-            </button>
-          ))}
-        </div>
-
-        {/* 排序 + 总数 */}
-        <div className={classNames(scrollRow, "mb-8")}>
-          <span className="mr-1 flex-shrink-0 text-sm text-type-secondary">{t("library.sortLabel")}</span>
-          {SORT_OPTIONS.map((option) => (
-            <button key={option} type="button" className={chipClass(sort === option)} onClick={() => setSort(option)}>
-              {t(`library.sort.${option}`)}
-            </button>
-          ))}
-          {!loading && !error ? (
-            <span className="ml-auto flex-shrink-0 pl-3 text-xs text-type-secondary">{t("library.total", { total })}</span>
-          ) : null}
-        </div>
-
-        {/* 结果区 */}
-        {error ? (
-          <div className="py-16 text-center">
-            <p className="text-type-secondary">{t("library.failed")}</p>
-            <button
-              type="button"
-              className="mt-4 rounded-full bg-background-main px-6 py-2 text-sm text-type-text tabbable"
-              onClick={() => load(1, false)}>
-              {t("library.retry")}
-            </button>
-          </div>
-        ) : items.length === 0 && !loading ? (
-          <p className="py-16 text-center text-type-secondary">{t("library.empty")}</p>
-        ) : (
-          <CatalogGrid>
-            {items.map((item) => (
-              <CatalogCard key={item.id} item={item} />
-            ))}
-          </CatalogGrid>
-        )}
-
-        {/* 加载更多 */}
-        <div className="mt-8 flex justify-center pb-24">
-          {loading ? (
-            <p className="text-sm text-type-secondary">{t("library.loading")}</p>
-          ) : !error && items.length > 0 ? (
-            items.length < total ? (
-              <button
-                type="button"
-                className="rounded-full border border-utils-divider/50 bg-background-main px-8 py-2.5 text-sm font-bold text-type-text tabbable"
-                onClick={() => load(page + 1, true)}>
-                {t("library.loadMore")}
+          {/* 排序 + 总数 */}
+          <div className={classNames(scrollRow, "mb-8")}>
+            <span className="mr-1 flex-shrink-0 text-sm text-type-secondary">{t("library.sortLabel")}</span>
+            {SORT_OPTIONS.map((option) => (
+              <button key={option} type="button" className={chipClass(sort === option)} onClick={() => setSort(option)}>
+                {t(`library.sort.${option}`)}
               </button>
-            ) : (
-              <p className="text-sm text-type-secondary">{t("library.noMore")}</p>
-            )
-          ) : null}
+            ))}
+            {!loading && !error ? <span className="ml-auto flex-shrink-0 pl-3 text-xs text-type-secondary">{t("library.total", { total })}</span> : null}
+          </div>
+
+          {/* 结果区 */}
+          {error ? (
+            <div className="py-16 text-center">
+              <p className="text-type-secondary">{t("library.failed")}</p>
+              <button type="button" className="mt-4 rounded-full bg-background-main px-6 py-2 text-sm text-type-text tabbable" onClick={() => load(1, false)}>
+                {t("library.retry")}
+              </button>
+            </div>
+          ) : items.length === 0 && !loading ? (
+            <p className="py-16 text-center text-type-secondary">{t("library.empty")}</p>
+          ) : (
+            <CatalogGrid>
+              {items.map((item) => (
+                <CatalogCard key={item.id} item={item} />
+              ))}
+            </CatalogGrid>
+          )}
+
+          {/* 加载更多 */}
+          <div className="mt-8 flex justify-center pb-24">
+            {loading ? (
+              <p className="text-sm text-type-secondary">{t("library.loading")}</p>
+            ) : !error && items.length > 0 ? (
+              items.length < total ? (
+                <button
+                  type="button"
+                  className="rounded-full border border-utils-divider/50 bg-background-main px-8 py-2.5 text-sm font-bold text-type-text tabbable"
+                  onClick={() => load(page + 1, true)}>
+                  {t("library.loadMore")}
+                </button>
+              ) : (
+                <p className="text-sm text-type-secondary">{t("library.noMore")}</p>
+              )
+            ) : null}
+          </div>
         </div>
       </WideContainer>
     </HomeLayout>
