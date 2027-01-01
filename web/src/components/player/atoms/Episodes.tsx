@@ -121,7 +121,7 @@ function EpisodesView({
                   "tabbable flex-shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors",
                   season.id === selectedSeason
                     ? "bg-video-context-buttons-active text-white"
-                    : "bg-video-context-hoverColor text-video-context-type-secondary",
+                    : "text-video-context-type-main hover:bg-video-context-hoverColor",
                 )}>
                 {season.title}
               </button>

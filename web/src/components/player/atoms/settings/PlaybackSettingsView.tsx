@@ -7,12 +7,17 @@ import { usePlayerStore } from "@/stores/player/store";
 
 function ButtonList(props: { options: number[]; selected: number; onClick: (v: any) => void }) {
   return (
-    <div className="flex items-center bg-video-context-buttons-list p-1 rounded-lg">
+    <div className="grid grid-cols-3 gap-1 rounded-lg bg-video-context-buttons-list p-1">
       {props.options.map((option) => {
         return (
           <button
             type="button"
-            className={classNames("w-full px-2 py-1 rounded-md tabbable", props.selected === option ? "bg-video-context-buttons-active text-white" : null)}
+            className={classNames(
+              "rounded-md px-2 py-1.5 text-center text-sm tabbable",
+              props.selected === option
+                ? "bg-video-context-buttons-active font-semibold text-white"
+                : "text-video-context-type-main hover:bg-video-context-hoverColor",
+            )}
             onClick={() => props.onClick(option)}
             key={option}>
             {option}x
@@ -37,7 +42,7 @@ export function PlaybackSettingsView({ id }: { id: string }) {
     [display, router],
   );
 
-  const options = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2];
+  const options = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
   return (
     <>
