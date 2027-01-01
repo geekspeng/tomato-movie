@@ -176,9 +176,7 @@ function EpisodesView({
 
   return (
     <Menu.CardWithScrollable>
-      <Menu.BackLink rightSide={<span>{loadingState?.value?.season.title || t("player.menus.episodes.loadingTitle")}</span>}>
-        <span className="text-[13px] font-semibold text-white">{t("player.menus.episodes.button")}</span>
-      </Menu.BackLink>
+      {/* 一级选集无返回按钮：季 chips 已在列表内，点空白处/点集数即关闭 */}
       {content}
     </Menu.CardWithScrollable>
   );

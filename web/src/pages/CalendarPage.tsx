@@ -132,7 +132,7 @@ export default function CalendarPage() {
           <p className="py-24 text-center text-type-secondary">{t("calendar.loadFailed")}</p>
         ) : entries === null ? (
           <div className="flex justify-center py-24">
-            <div className="h-10 w-10 animate-spin rounded-full border-4 border-utils-divider border-t-theme-primary" />
+            <div className="h-10 w-10 animate-spin rounded-full border-4 border-utils-divider border-t-buttons-purple" />
           </div>
         ) : bookmarkList.filter((item) => item.type === "show").length === 0 ? (
           <p className="py-24 text-center text-type-secondary">{t("calendar.noFollowing")}</p>
@@ -151,7 +151,7 @@ export default function CalendarPage() {
                     <span
                       className={classNames(
                         "rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                        aired ? "bg-utils-divider/60 text-type-secondary" : "bg-theme-primary text-white",
+                        aired ? "bg-utils-divider/60 text-type-secondary" : "bg-buttons-purple text-white",
                       )}>
                       {aired ? t("calendar.updated") : t("calendar.upcoming")}
                     </span>

@@ -6,6 +6,7 @@ import { useAsync } from "react-use";
 import { getMetaFromId } from "@/backend/metadata/getmeta";
 import { MWMediaType, MWSeasonMeta } from "@/backend/metadata/types/mw";
 import { Icon, Icons } from "@/components/Icon";
+import { VideoPlayerButton } from "@/components/player/internals/Button";
 import { usePlayerMeta } from "@/components/player/hooks/usePlayerMeta";
 import { Transition } from "@/components/utils/Transition";
 import { PlayerMeta } from "@/stores/player/slices/source";
@@ -69,45 +70,19 @@ function useNextSeasonEpisode(nextSeason: MWSeasonMeta | undefined, mediaId: str
   return state;
 }
 
-export function NextEpisodeButton(props: {
-  controlsShowing: boolean;
-  /** 全屏时常显（不再按播放进度 90% 门控） */
-  forceShow?: boolean;
-  onChange?: (meta: PlayerMeta) => void;
-}) {
-  const { t } = useTranslation();
-  const duration = usePlayerStore((s) => s.progress.duration);
-  const isHidden = usePlayerStore((s) => s.interface.hideNextEpisodeBtn);
+/** 下一集逻辑（底栏图标与片尾浮窗共用） */
+function useNextEpisodeLogic(onChange?: (meta: PlayerMeta) => void) {
   const meta = usePlayerStore((s) => s.meta);
   const { setDirectMeta } = usePlayerMeta();
-  const hideNextEpisodeButton = usePlayerStore((s) => s.hideNextEpisodeButton);
-  const metaType = usePlayerStore((s) => s.meta?.type);
-  const time = usePlayerStore((s) => s.progress.time);
-  const showingState = shouldShowNextEpisodeButton(time, duration);
-  const status = usePlayerStore((s) => s.status);
   const setShouldStartFromBeginning = usePlayerStore((s) => s.setShouldStartFromBeginning);
   const updateItem = useProgressStore((s) => s.updateItem);
-  const enableAutoplay = usePreferencesStore((s) => s.enableAutoplay);
 
-  const isLastEpisode = !meta?.episode?.number || !meta?.episodes?.at(-1)?.number ? false : meta.episode.number === meta.episodes.at(-1)!.number;
+  const isLastEpisode =
+    !meta?.episode?.number || !meta?.episodes?.at(-1)?.number ? false : meta.episode.number === meta.episodes.at(-1)!.number;
 
   const seasons = useSeasons(meta?.tmdbId, isLastEpisode);
-
   const nextSeason = seasons.value?.find((season) => season.number === (meta?.season?.number ?? 0) + 1);
-
   const nextSeasonEpisode = useNextSeasonEpisode(nextSeason, meta?.tmdbId);
-
-  let show = false;
-  const hasAutoplayed = useRef(false);
-  if (showingState === "always") show = true;
-  else if (showingState === "hover" && props.controlsShowing) show = true;
-  else if (props.forceShow && props.controlsShowing) show = true;
-  if (isHidden || status !== "playing" || duration === 0) show = false;
-
-  const animation = showingState === "hover" ? "slide-up" : "fade";
-  let bottom = "bottom-[calc(6rem+env(safe-area-inset-bottom))]";
-  if (showingState === "always") bottom = props.controlsShowing ? bottom : "bottom-[calc(3rem+env(safe-area-inset-bottom))]";
-
   const nextEp = isLastEpisode ? nextSeasonEpisode.value : meta?.episodes?.find((v) => v.number === (meta?.episode?.number ?? 0) + 1);
 
   const loadNextEpisode = useCallback(() => {
@@ -123,13 +98,40 @@ export function NextEpisodeButton(props: {
         : metaCopy.season;
     setShouldStartFromBeginning(true);
     setDirectMeta(metaCopy);
-    props.onChange?.(metaCopy);
+    onChange?.(metaCopy);
     const defaultProgress = { duration: 0, watched: 0 };
     updateItem({
       meta: metaCopy,
       progress: defaultProgress,
     });
-  }, [setDirectMeta, nextEp, meta, props, setShouldStartFromBeginning, updateItem, isLastEpisode, nextSeason]);
+  }, [setDirectMeta, nextEp, meta, onChange, setShouldStartFromBeginning, updateItem, isLastEpisode, nextSeason]);
+
+  return { meta, nextEp, isLastEpisode, nextSeason, loadNextEpisode };
+}
+
+/** 片尾浮窗（临近结尾/自动连播提示），仅剧集 */
+export function NextEpisodeButton(props: { controlsShowing: boolean; onChange?: (meta: PlayerMeta) => void }) {
+  const { t } = useTranslation();
+  const duration = usePlayerStore((s) => s.progress.duration);
+  const isHidden = usePlayerStore((s) => s.interface.hideNextEpisodeBtn);
+  const hideNextEpisodeButton = usePlayerStore((s) => s.hideNextEpisodeButton);
+  const metaType = usePlayerStore((s) => s.meta?.type);
+  const time = usePlayerStore((s) => s.progress.time);
+  const showingState = shouldShowNextEpisodeButton(time, duration);
+  const status = usePlayerStore((s) => s.status);
+  const enableAutoplay = usePreferencesStore((s) => s.enableAutoplay);
+
+  const { meta, nextEp, isLastEpisode, nextSeason, loadNextEpisode } = useNextEpisodeLogic(props.onChange);
+
+  let show = false;
+  const hasAutoplayed = useRef(false);
+  if (showingState === "always") show = true;
+  else if (showingState === "hover" && props.controlsShowing) show = true;
+  if (isHidden || status !== "playing" || duration === 0) show = false;
+
+  const animation = showingState === "hover" ? "slide-up" : "fade";
+  let bottom = "bottom-[calc(6rem+env(safe-area-inset-bottom))]";
+  if (showingState === "always") bottom = props.controlsShowing ? bottom : "bottom-[calc(3rem+env(safe-area-inset-bottom))]";
 
   useEffect(() => {
     if (!enableAutoplay || metaType !== "show") return;
@@ -162,5 +164,23 @@ export function NextEpisodeButton(props: {
         </Button>
       </div>
     </Transition>
+  );
+}
+
+/** 底栏下一集图标（进度条左侧），仅剧集且有下一集时显示 */
+export function NextEpisodeBar() {
+  const { t } = useTranslation();
+  const metaType = usePlayerStore((s) => s.meta?.type);
+  const { meta, nextEp, loadNextEpisode } = useNextEpisodeLogic();
+
+  if (metaType !== "show" || !meta?.episode || !nextEp) return null;
+
+  return (
+    <VideoPlayerButton
+      onClick={loadNextEpisode}
+      title={t("player.nextEpisode.next")}
+      iconSizeClass="text-[22px]">
+      <Icon icon={Icons.SKIP_FORWARD} />
+    </VideoPlayerButton>
   );
 }

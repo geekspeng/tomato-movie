@@ -73,7 +73,7 @@ export function SearchOverlay(props: { open: boolean; onClose: () => void }) {
           <button
             type="button"
             onClick={() => submit(text)}
-            className="tabbable flex-shrink-0 rounded-full bg-theme-primary px-5 py-2.5 text-sm font-bold text-white">
+            className="tabbable flex-shrink-0 rounded-full bg-buttons-purple px-5 py-2.5 text-sm font-bold text-white">
             {t("nav.searchButton")}
           </button>
         </div>
@@ -138,7 +138,7 @@ export function SearchOverlay(props: { open: boolean; onClose: () => void }) {
                           <span
                             className={classNames(
                               "w-5 flex-shrink-0 text-center text-sm font-bold",
-                              i < 3 ? "text-theme-primary" : "text-type-secondary/60",
+                              i < 3 ? "text-buttons-primary" : "text-type-secondary/60",
                             )}>
                             {i + 1}
                           </span>

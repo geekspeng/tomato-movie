@@ -306,30 +306,31 @@ export const defaultTheme = {
         },
 
         context: {
-          background: tokens.ash.c900,
+          // 与站点主题统一：背景/文字/边框用站点色板，高亮用主题紫
+          background: tokens.shade.c800,
           light: tokens.shade.c50,
-          border: tokens.ash.c600,
-          hoverColor: tokens.ash.c600,
-          buttonFocus: tokens.ash.c500,
+          border: tokens.ash.c500,
+          hoverColor: tokens.ash.c500,
+          buttonFocus: tokens.purple.c200,
           flagBg: tokens.ash.c500,
-          inputBg: tokens.ash.c600,
-          buttonOverInputHover: tokens.ash.c500,
+          inputBg: tokens.shade.c600,
+          buttonOverInputHover: tokens.ash.c400,
           inputPlaceholder: tokens.ash.c200,
-          cardBorder: tokens.ash.c700,
+          cardBorder: tokens.shade.c700,
           slider: tokens.ash.c50,
           sliderFilled: tokens.purple.c200,
           error: tokens.semantic.red.c200,
 
           buttons: {
-            list: tokens.ash.c700,
-            active: tokens.ash.c900,
+            list: tokens.shade.c600,
+            active: tokens.purple.c500,
           },
 
-          closeHover: tokens.ash.c800,
+          closeHover: tokens.ash.c400,
 
           type: {
-            main: tokens.semantic.silver.c400,
-            secondary: tokens.ash.c200,
+            main: tokens.shade.c50,
+            secondary: tokens.ash.c100,
             accent: tokens.purple.c200,
           },
         },

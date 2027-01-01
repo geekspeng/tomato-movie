@@ -94,14 +94,14 @@ function EpisodeStrip(props: {
             className={classNames(
               "relative flex w-36 flex-shrink-0 items-center gap-2 overflow-hidden rounded-lg px-2.5 py-2 text-left transition-colors",
               aired ? "tabbable" : "cursor-not-allowed opacity-40",
-              active ? "bg-theme-primary text-white" : "bg-background-secondary text-type-text hover:bg-white/10",
+              active ? "bg-buttons-purple text-white" : "bg-background-secondary text-type-text hover:bg-white/10",
             )}>
             <span className="flex-shrink-0 text-sm font-bold">{String(ep.number).padStart(2, "0")}</span>
             <span className={classNames("min-w-0 flex-1 truncate text-xs", active ? "text-white/85" : "text-type-secondary")}>
               {ep.title || t(`library.type.${"show"}`)}
             </span>
             {watchedPct > 2 && !active ? (
-              <span className="absolute bottom-0 left-0 h-0.5 bg-theme-primary" style={{ width: `${watchedPct}%` }} />
+              <span className="absolute bottom-0 left-0 h-0.5 bg-buttons-purple" style={{ width: `${watchedPct}%` }} />
             ) : null}
           </button>
         );
@@ -217,7 +217,7 @@ export function PlayPagePanel(props: { onMetaChange?: (meta: PlayerMeta) => void
                 className={classNames(
                   "tabbable rounded-full px-4 py-1.5 text-sm font-semibold transition-colors",
                   line.sourceId === sourceId
-                    ? "bg-theme-primary text-white"
+                    ? "bg-buttons-purple text-white"
                     : "bg-background-secondary text-type-dimmed hover:text-white",
                 )}>
                 {line.name}
@@ -249,7 +249,7 @@ export function PlayPagePanel(props: { onMetaChange?: (meta: PlayerMeta) => void
                       className={classNames(
                         "tabbable flex-shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold transition-colors",
                         season.id === activeSeasonId
-                          ? "bg-theme-primary text-white"
+                          ? "bg-buttons-purple text-white"
                           : "bg-background-secondary text-type-dimmed hover:text-white",
                       )}>
                       {season.title}

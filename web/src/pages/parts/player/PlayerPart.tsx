@@ -87,10 +87,13 @@ export function PlayerPart(props: PlayerPartProps) {
       </Player.TopControls>
 
       <Player.BottomControls show={showTargets}>
-        <div className="flex items-center space-x-3">
+        {/* 进度行：播放 + 下一集图标在进度条左侧，时间=已播/总时长 */}
+        <div className="flex items-center space-x-2">
           {status === playerStatus.PLAYING ? (
             <>
-              {isMobile ? <Player.Time short /> : null}
+              <Player.Pause />
+              <Player.NextEpisodeBar />
+              <Player.Time />
               <Player.ProgressBar />
             </>
           ) : null}
@@ -99,7 +102,6 @@ export function PlayerPart(props: PlayerPartProps) {
           <Player.LeftSideControls>
             {status === playerStatus.PLAYING ? (
               <>
-                <Player.Pause />
                 {isFullscreen ? (
                   <>
                     <Player.SkipBackward />
@@ -107,7 +109,6 @@ export function PlayerPart(props: PlayerPartProps) {
                   </>
                 ) : null}
                 <Player.Volume />
-                <Player.Time />
               </>
             ) : null}
           </Player.LeftSideControls>
@@ -126,7 +127,7 @@ export function PlayerPart(props: PlayerPartProps) {
         </div>
         <div className="flex items-center justify-end gap-1 lg:hidden">
           {isFullscreen ? <Player.Episodes /> : null}
-          {isFullscreen && status === playerStatus.PLAYBACK_ERROR || status === playerStatus.PLAYING ? (
+          {(isFullscreen && status === playerStatus.PLAYBACK_ERROR) || status === playerStatus.PLAYING ? (
             <>
               {isFullscreen ? <Player.SettingsSpeedButton /> : null}
               {isFullscreen ? <Player.SettingsSourceButton /> : null}
@@ -140,7 +141,7 @@ export function PlayerPart(props: PlayerPartProps) {
       <Player.VolumeChangedPopout />
       <Player.SourceSwitchToast />
 
-      {isFullscreen ? <Player.NextEpisodeButton forceShow controlsShowing={showTargets} onChange={props.onMetaChange} /> : null}
+      <Player.NextEpisodeButton controlsShowing={showTargets} onChange={props.onMetaChange} />
     </Player.Container>
   );
 }
