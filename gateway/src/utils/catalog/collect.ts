@@ -1,6 +1,6 @@
 import { getCatalogDb } from "@/utils/catalog/db";
 import {
-  categoryToType,
+  classifyCatalogType,
   fetchMaccmsJson,
   normalizeTitle,
   parseEpisodes,
@@ -147,13 +147,15 @@ function upsertVod(db: ReturnType<typeof getCatalogDb>, sourceId: string, item: 
   const category = (item.vod_class ?? item.type_name ?? "").trim();
   const stationTime = Number(item.vod_time ?? 0);
   const updatedAt = stationTime > 0 ? stationTime * 1000 : now;
+  const episodeLines = parseEpisodes(item.vod_play_from, item.vod_play_url);
+  const episodeCount = episodeLines.reduce((sum, line) => sum + line.eps.length, 0);
 
   db.prepare(upsertSql).run(
     sourceId,
     String(item.vod_id),
     name,
     normalizeTitle(name),
-    categoryToType(category),
+    classifyCatalogType({ category, remarks: item.vod_remarks, episodeCount }),
     category,
     parseYear(item.vod_year),
     (item.vod_area ?? "").trim() || null,
@@ -165,7 +167,7 @@ function upsertVod(db: ReturnType<typeof getCatalogDb>, sourceId: string, item: 
     (item.vod_remarks ?? "").trim() || null,
     Number(item.vod_hits ?? 0) || 0,
     Number.parseFloat(item.vod_score ?? "0") || 0,
-    JSON.stringify(parseEpisodes(item.vod_play_from, item.vod_play_url)),
+    JSON.stringify(episodeLines),
     updatedAt,
     now,
   );

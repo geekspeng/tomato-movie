@@ -15,9 +15,17 @@ const SORT_OPTIONS = ["time", "score", "hits"] as const;
 const AREA_OPTIONS = ["", "大陆", "香港", "台湾", "美国", "韩国", "日本", "英国", "泰国", "法国", "印度"] as const;
 const PAGE_SIZE = 24;
 
+/** vidhub 式片种细分：按当前大类的常见子类型做 cat 模糊过滤（源站分类词各异，用短词 LIKE 命中） */
+const GENRE_OPTIONS: Record<string, string[]> = {
+  movie: ["动作", "喜剧", "爱情", "科幻", "恐怖", "剧情", "战争", "犯罪", "惊悚", "奇幻"],
+  show: ["古装", "武侠", "都市", "家庭", "悬疑", "喜剧", "爱情", "历史", "战争", "短剧"],
+  anime: ["玄幻", "冒险", "战斗", "恋爱", "搞笑", "科幻", "机战", "运动"],
+  variety: ["真人秀", "脱口秀", "访谈", "音乐", "晚会", "选秀"],
+};
+
 /**
- * 片库/分类页：参考 vidhub 分类页——只有标题 + 筛选 + 网格。
- * 类型切换走顶部导航（/library?type=X），页面内不再重复类型导航和搜索框。
+ * 片库/分类页：参考 vidhub 分类页——标题 + 子类型/地区/年份筛选 + 网格。
+ * 大类切换走顶部导航（/library?type=X），页面内不重复类型导航和搜索框。
  */
 export default function LibraryPage() {
   const { t } = useTranslation();
@@ -26,9 +34,15 @@ export default function LibraryPage() {
 
   // 类型从 URL 读取（导航栏分类链接 /library?type=movie 直达对应片库）
   const urlType = TYPE_OPTIONS.find((option) => option === searchParams.get("type")) ?? "";
+  const [cat, setCat] = useState<string>("");
   const [year, setYear] = useState<string>("");
   const [area, setArea] = useState<string>("");
   const [sort, setSort] = useState<string>("time");
+
+  // 切大类时清空子类型筛选
+  useEffect(() => {
+    setCat("");
+  }, [urlType]);
 
   const [items, setItems] = useState<CatalogListItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -50,6 +64,7 @@ export default function LibraryPage() {
       try {
         const result = await fetchCatalogList({
           type: urlType || undefined,
+          cat: cat || undefined,
           year: year ? Number(year) : undefined,
           area: area || undefined,
           sort,
@@ -66,7 +81,7 @@ export default function LibraryPage() {
         if (reqId === reqIdRef.current) setLoading(false);
       }
     },
-    [urlType, year, area, sort],
+    [urlType, cat, year, area, sort],
   );
 
   useEffect(() => {
@@ -105,7 +120,21 @@ export default function LibraryPage() {
           {t(urlType ? `library.type.${urlType}` : "library.title")}
         </h1>
 
-        {/* 地区 / 年份 / 排序 + 总数（参考 vidhub 分类页，无类型导航与搜索框） */}
+        {/* 子类型 chips（vidhub 分类页式，cat 模糊过滤） */}
+        {urlType && GENRE_OPTIONS[urlType] ? (
+          <div className={classNames(scrollRow, "mb-3")}>
+            <button type="button" className={chipClass(cat === "")} onClick={() => setCat("")}>
+              {t("library.all")}
+            </button>
+            {GENRE_OPTIONS[urlType].map((genre) => (
+              <button key={genre} type="button" className={chipClass(cat === genre)} onClick={() => setCat(genre)}>
+                {genre}
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        {/* 地区 / 年份 / 排序 + 总数 */}
         <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
           <label className="flex items-center gap-2 text-type-secondary">
             {t("library.area")}

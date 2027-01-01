@@ -1,6 +1,6 @@
 import { getCatalogDb } from "@/utils/catalog/db";
 import { HITS_EXPR } from "@/utils/catalog/queries";
-import { categoryToType, normalizeTitle } from "@/utils/catalog/parse";
+import { normalizeTitle } from "@/utils/catalog/parse";
 import type { CatalogEpisodeLine } from "@/utils/catalog/parse";
 
 /**

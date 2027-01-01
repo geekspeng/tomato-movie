@@ -46,12 +46,26 @@ export function normalizeTitle(name: string): string {
     .replace(/[\s\p{P}\p{S}]/gu, "");
 }
 
-/** map a raw station category (type_name / vod_class) to a coarse type */
-export function categoryToType(category: string): "movie" | "show" | "anime" | "variety" {
-  const c = category ?? "";
-  if (/综艺|娛樂|variety/i.test(c)) return "variety";
-  if (/动漫|動漫|动画|動畵|anime|comic/i.test(c)) return "anime";
-  if (/剧|劇|连续|連續|tv|series/i.test(c)) return "show";
+export type CatalogType = "movie" | "show" | "anime" | "variety";
+
+/**
+ * 片种分类：源站分类关键词 + 备注（更新至第N期→综艺）+ 分集数启发式。
+ * 注意关键词顺序——"剧情片"含"剧"但不能判成剧集，所以剧集只认
+ * 连续剧/电视剧/短剧/tv/series 这类完整词。
+ */
+export function classifyCatalogType(input: {
+  category?: string;
+  remarks?: string;
+  episodeCount?: number;
+}): CatalogType {
+  const c = (input.category ?? "").trim();
+  if (/综艺|真人秀|脱口秀|脫口秀|晚[会會]|娛樂|娱乐|variety|talk.?show/i.test(c)) return "variety";
+  if (/动漫|動漫|动画|動畵|anime|comic|特摄|特攝/i.test(c)) return "anime";
+  if (/连续剧|連續劇|电视剧|電視劇|短剧|短劇|\btv\b|series/i.test(c)) return "show";
+  // 备注更新到第 N 期是综艺的强特征（电影/剧集不会有"期"）
+  if (input.remarks && /第\s*\d+\s*期/.test(input.remarks)) return "variety";
+  // 多集连载内容不会是电影（电影合集极少，宁可归入剧集）
+  if ((input.episodeCount ?? 0) >= 2) return "show";
   return "movie";
 }
 

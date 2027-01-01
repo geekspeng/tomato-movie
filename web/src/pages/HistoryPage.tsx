@@ -1,4 +1,3 @@
-import { useAutoAnimate } from "@formkit/auto-animate/react";
 import { useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
@@ -6,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { EditButton } from "@/components/buttons/EditButton";
 import { Icons } from "@/components/Icon";
 import { WideContainer } from "@/components/layout/WideContainer";
-import { MediaGrid } from "@/components/media/MediaGrid";
+import { CatalogGrid } from "@/components/media/CatalogCard";
 import { WatchedMediaCard } from "@/components/media/WatchedMediaCard";
 import { HomeLayout } from "@/pages/layouts/HomeLayout";
 import { useProgressStore } from "@/stores/progress";
@@ -22,7 +21,6 @@ export default function HistoryPage() {
   const progressItems = useProgressStore((s) => s.items);
   const removeItem = useProgressStore((s) => s.removeItem);
   const [editing, setEditing] = useState(false);
-  const [gridRef] = useAutoAnimate<HTMLDivElement>();
 
   const items = useMemo(() => {
     const output: MediaItem[] = [];
@@ -48,11 +46,11 @@ export default function HistoryPage() {
         {items.length === 0 ? (
           <p className="py-24 text-center text-type-secondary">{t("history.empty")}</p>
         ) : (
-          <MediaGrid ref={gridRef}>
+          <CatalogGrid className="[&>*]:justify-self-start">
             {items.map((v) => (
               <WatchedMediaCard key={v.id} media={v} closable={editing} onClose={() => removeItem(v.id)} />
             ))}
-          </MediaGrid>
+          </CatalogGrid>
         )}
         <p className="mb-16 mt-8 text-center text-xs text-type-secondary">{t("history.localOnly")}</p>
       </WideContainer>
