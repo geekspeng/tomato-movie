@@ -12,7 +12,6 @@ import {
 } from "@/backend/helpers/catalogApi";
 import type { CatalogListItem } from "@/backend/helpers/catalogApi";
 import { mediaItemToId } from "@/backend/metadata/tmdb";
-import { CatalogHeroCarousel } from "@/pages/parts/home/CatalogHeroCarousel";
 import { CatalogCard, CatalogGrid } from "@/components/media/CatalogCard";
 import { Icon, Icons } from "@/components/Icon";
 import { SectionHeading } from "@/components/layout/SectionHeading";
@@ -173,8 +172,8 @@ export function CatalogHomeSections() {
   const latest = useMemo(() => dedupe(latestList).slice(0, 12), [latestList]);
 
   if (!catalogEnabled) return null;
-  // 加载中：轮播占位骨架，防止下方区块加载完成后跳动
-  if (!loaded) return <div className="mb-14 h-[220px] animate-pulse rounded-2xl bg-background-main/40 sm:h-[300px] lg:h-[360px]" />;
+  // 加载中不渲染（片库数据快，无需占位）
+  if (!loaded) return null;
   // 加载完但片库为空：整体隐藏，回落到纯 TMDB 首页
   if (!home && hotItems.length === 0) return null;
 
@@ -186,9 +185,6 @@ export function CatalogHomeSections() {
 
   return (
     <>
-      {/* 全宽轮播：热门片库大图 */}
-      <CatalogHeroCarousel items={hotItems.length > 0 ? hotItems : home?.hot ?? []} />
-
       {/* 正在热播：网格 + 今日更新计数 */}
       {hot.length > 0 ? (
         <div className="mb-14">
