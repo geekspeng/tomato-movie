@@ -211,14 +211,12 @@ export default function CalendarPage() {
               <div className="flex flex-col gap-2">
                 {selectedList.map((entry, i) => {
                   const aired = entry.date <= todayKey;
+                  // 所有行都可点击直达播放页（待更新的进入剧集从当前进度开始看）
                   return (
                     <Link
                       key={`${entry.tmdbId}-${entry.seasonNumber}-${entry.episodeNumber}-${i}`}
-                      to={aired ? `/media/${encodeURIComponent(mediaItemToId({ id: entry.tmdbId, type: "show", title: entry.title }))}` : "#"}
-                      className={classNames(
-                        "flex items-center gap-3 rounded-xl border border-utils-divider/40 bg-background-main p-3 transition-colors",
-                        aired ? "tabbable hover:bg-white/5" : "",
-                      )}>
+                      to={`/media/${encodeURIComponent(mediaItemToId({ id: entry.tmdbId, type: "show", title: entry.title }))}`}
+                      className="tabbable flex items-center gap-3 rounded-xl border border-utils-divider/40 bg-background-main p-3 transition-colors hover:bg-white/5">
                       {entry.poster ? <img src={entry.poster} alt={entry.title} className="h-16 w-11 flex-shrink-0 rounded-md object-cover" /> : null}
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-bold text-type-text">{entry.title}</p>
