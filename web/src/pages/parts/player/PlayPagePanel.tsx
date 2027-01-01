@@ -33,11 +33,18 @@ function EpisodeStrip(props: {
   const stripRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<HTMLButtonElement | null>(null);
   const drag = useRef({ down: false, startX: 0, scrollLeft: 0, moved: false });
+  const lastScrolledRef = useRef("");
 
-  // 当前集默认滚到可视区中间（进入播放页/换集时）
+  // 仅在「切集」或「集数列表真正变化」时定位到当前集（列表内容键稳定，普通重渲染不触发，
+  // 这样手动拖动浏览时不会被强制拉回）
+  const episodesKey =
+    props.episodes.length > 0 ? `${props.episodes.length}:${props.episodes[0]?.id ?? ""}` : "empty";
   useEffect(() => {
-    activeRef.current?.scrollIntoView({ inline: "center", block: "nearest" });
-  }, [props.activeEpisodeId, props.episodes]);
+    const key = `${props.activeEpisodeId}@${episodesKey}`;
+    if (!props.activeEpisodeId || lastScrolledRef.current === key) return;
+    lastScrolledRef.current = key;
+    requestAnimationFrame(() => activeRef.current?.scrollIntoView({ inline: "center", block: "nearest" }));
+  }, [props.activeEpisodeId, episodesKey]);
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse" || !stripRef.current) return;

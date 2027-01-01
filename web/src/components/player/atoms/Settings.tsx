@@ -92,3 +92,15 @@ export function SettingsSourceButton() {
     </OverlayAnchor>
   );
 }
+
+/** 倍速按钮：直达播放速度设置（主流手机播放器样式） */
+export function SettingsSpeedButton() {
+  const router = useOverlayRouter("settings");
+  return (
+    <OverlayAnchor id={router.id}>
+      <VideoPlayerButton onClick={() => router.open("/playback")} className="px-3">
+        <span className="text-sm font-bold text-white">倍速</span>
+      </VideoPlayerButton>
+    </OverlayAnchor>
+  );
+}

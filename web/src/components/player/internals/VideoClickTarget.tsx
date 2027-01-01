@@ -49,7 +49,7 @@ export function VideoClickTarget(props: { showingControls: boolean }) {
 
   return (
     <div
-      className={classNames("absolute inset-0", {
+      className={classNames("absolute inset-0 touch-none", {
         "absolute inset-0": true,
         "cursor-none": !props.showingControls,
       })}

@@ -101,6 +101,7 @@ export function PlayerPart(props: PlayerPartProps) {
                 <Player.Chromecast />
               </>
             ) : null}
+            {status === playerStatus.PLAYBACK_ERROR || status === playerStatus.PLAYING ? <Player.SettingsSpeedButton /> : null}
             {status === playerStatus.PLAYBACK_ERROR || status === playerStatus.PLAYING ? <Player.SettingsSourceButton /> : null}
             <Player.Settings />
             <Player.Fullscreen />
@@ -111,6 +112,7 @@ export function PlayerPart(props: PlayerPartProps) {
           <div className="flex justify-center space-x-3">
             {status === playerStatus.PLAYING ? <Player.Pip /> : null}
             <Player.Episodes />
+            {status === playerStatus.PLAYING ? <Player.SettingsSpeedButton /> : null}
             {status === playerStatus.PLAYING ? <Player.SettingsSourceButton /> : null}
             <Player.Settings />
           </div>
