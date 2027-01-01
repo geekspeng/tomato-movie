@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
 import { BrandPill } from "@/components/layout/BrandPill";
 import { Icon, Icons } from "@/components/Icon";
@@ -7,6 +8,7 @@ import { Player } from "@/components/player";
 import { useSourceErrorRevert } from "@/components/player/hooks/useSourceSelection";
 import { useShouldShowControls } from "@/components/player/hooks/useShouldShowControls";
 import { useIsMobile } from "@/hooks/useIsMobile";
+import { useLastNonPlayerLink } from "@/stores/history";
 import { PlayerMeta, playerStatus } from "@/stores/player/slices/source";
 import { usePlayerStore } from "@/stores/player/store";
 
@@ -25,6 +27,8 @@ export function PlayerPart(props: PlayerPartProps) {
   const { isMobile } = useIsMobile();
   const isLoading = usePlayerStore((s) => s.mediaPlaying.isLoading);
   const display = usePlayerStore((s) => s.display);
+  const navigate = useNavigate();
+  const backUrl = useLastNonPlayerLink();
   // vidhub/主流交互：普通状态只留 播放/暂停+画中画+全屏；下一集/倍速/选集/线路仅全屏时出现
   const isFullscreen = usePlayerStore((s) => s.interface.isFullscreen);
   useSourceErrorRevert();
@@ -57,15 +61,14 @@ export function PlayerPart(props: PlayerPartProps) {
       <Player.TopControls show={showTargets}>
         <div className="grid grid-cols-[1fr,auto] xl:grid-cols-3 items-center">
           <div className="flex space-x-3 items-center">
-            {isFullscreen ? (
-              <button
-                type="button"
-                onClick={() => display?.toggleFullscreen()}
-                title={t("player.exitFullscreenLabel")}
-                className="tabbable flex h-9 w-9 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10">
-                <Icon icon={Icons.ARROW_LEFT} />
-              </button>
-            ) : null}
+            {/* 返回：全屏=退出全屏；非全屏=回到进来的列表/搜索页 */}
+            <button
+              type="button"
+              onClick={() => (isFullscreen ? display?.toggleFullscreen() : navigate(backUrl))}
+              title={isFullscreen ? t("player.exitFullscreenLabel") : t("detail.back")}
+              className="tabbable flex h-9 w-9 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10">
+              <Icon icon={Icons.ARROW_LEFT} />
+            </button>
             <Player.Title />
             <Player.BookmarkButton />
           </div>

@@ -24,9 +24,10 @@ export function useQueryParam(param: string): [string | null, (a: string | null)
       const parsed = new URLSearchParams(location.search);
       if (value) parsed.set(param, value);
       else parsed.delete(param);
+      // replace：浮层路由（线路/倍速/选集）不污染浏览器历史，返回键直接离开播放页
       navigate({
         search: parsed.toString(),
-      });
+      }, { replace: true });
     },
     [param, location.search, navigate],
   );
