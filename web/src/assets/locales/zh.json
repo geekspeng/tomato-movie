@@ -614,7 +614,9 @@
     "calendar": "追剧",
     "searchPlaceholder": "输入片名关键词搜索",
     "searchButton": "搜索",
-    "searchHint": "输入片名关键词，回车或点击搜索"
+    "searchHistory": "搜索历史",
+    "hotRecommend": "热门推荐",
+    "clearHistory": "清空"
   },
   "history": {
     "title": "观看记录",

@@ -616,7 +616,9 @@
     "calendar": "Calendar",
     "searchPlaceholder": "Search titles...",
     "searchButton": "Search",
-    "searchHint": "Type a title, press Enter or click Search"
+    "searchHistory": "Search History",
+    "hotRecommend": "Trending",
+    "clearHistory": "Clear"
   },
   "history": {
     "title": "Watch History",
