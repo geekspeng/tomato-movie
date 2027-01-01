@@ -117,11 +117,11 @@ export function PlayerPart(props: PlayerPartProps) {
           </Player.LeftSideControls>
           {/* 全部靠右：分集 → 倍速 → 线路 → 画中画 → 全屏（分集/倍速/线路仅全屏） */}
           <div className="flex items-center space-x-1">
-            {isFullscreen ? <Player.Episodes /> : null}
             {status === playerStatus.PLAYBACK_ERROR || status === playerStatus.PLAYING ? (
               <>
                 {isFullscreen ? <Player.SettingsSpeedButton /> : null}
                 {isFullscreen ? <Player.SettingsSourceButton /> : null}
+                {isFullscreen ? <Player.Episodes /> : null}
               </>
             ) : null}
             {status === playerStatus.PLAYING ? <Player.Pip /> : null}
@@ -129,11 +129,11 @@ export function PlayerPart(props: PlayerPartProps) {
           </div>
         </div>
         <div className="flex items-center justify-end gap-1 lg:hidden">
-          {isFullscreen ? <Player.Episodes /> : null}
           {(isFullscreen && status === playerStatus.PLAYBACK_ERROR) || status === playerStatus.PLAYING ? (
             <>
               {isFullscreen ? <Player.SettingsSpeedButton /> : null}
               {isFullscreen ? <Player.SettingsSourceButton /> : null}
+              {isFullscreen ? <Player.Episodes /> : null}
             </>
           ) : null}
           {status === playerStatus.PLAYING ? <Player.Pip /> : null}

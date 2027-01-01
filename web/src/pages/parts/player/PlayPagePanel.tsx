@@ -166,11 +166,38 @@ export function PlayPagePanel(props: { onMetaChange?: (meta: PlayerMeta) => void
   const catalogLines = useMemo(() => getCatalogStreamSources(), [sourceId]);
   const lineSwitch = useSourceScraping(sourceId, "source");
 
+  // 非全屏选集条：50 集/段分类（1-50 / 51-100…），默认定位当前集所在段
+  const currentSeasonEpisodes = seasonData.value?.seasonData.episodes ?? [];
+  const stripRanges = useMemo(() => {
+    const out: Array<{ label: string; from: number; to: number }> = [];
+    for (let i = 0; i < currentSeasonEpisodes.length; i += 50) {
+      const chunk = currentSeasonEpisodes.slice(i, i + 50);
+      out.push({
+        label: `${chunk[0].number}-${chunk[chunk.length - 1].number}`,
+        from: chunk[0].number,
+        to: chunk[chunk.length - 1].number,
+      });
+    }
+    return out;
+  }, [currentSeasonEpisodes]);
+  const [stripRangeIdx, setStripRangeIdx] = useState(0);
+  const activeEpNumber = meta?.episode?.number;
+  useEffect(() => {
+    // 季/集变化时定位到当前集所在段（用户手动切换段后不强制拉回）
+    if (!activeEpNumber || stripRanges.length === 0) return;
+    const idx = stripRanges.findIndex((r) => activeEpNumber >= r.from && activeEpNumber <= r.to);
+    setStripRangeIdx(idx === -1 ? 0 : idx);
+  }, [activeEpNumber, stripRanges]);
+  const shownStripEpisodes = useMemo(() => {
+    const r = stripRanges[Math.min(stripRangeIdx, stripRanges.length - 1)];
+    if (!r) return currentSeasonEpisodes;
+    return currentSeasonEpisodes.filter((ep) => ep.number >= r.from && ep.number <= r.to);
+  }, [stripRanges, stripRangeIdx, currentSeasonEpisodes]);
+
   if (!meta) return null;
 
   const typeLabel = t(`media.types.${meta.type === "movie" ? "movie" : "show"}`);
   const activeSeasonId = selectedSeasonId || meta.season?.tmdbId || "";
-  const currentSeasonEpisodes = seasonData.value?.seasonData.episodes ?? [];
 
   return (
     <div className="mb-16">
@@ -257,9 +284,28 @@ export function PlayPagePanel(props: { onMetaChange?: (meta: PlayerMeta) => void
                   ))}
                 </div>
               ) : null}
+              {/* 非全屏选集条：范围分类（1-50 / 51-100…），默认定位当前集所在段 */}
+              {stripRanges.length > 1 ? (
+                <div className="mb-3 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {stripRanges.map((range, i) => (
+                    <button
+                      key={range.label}
+                      type="button"
+                      onClick={() => setStripRangeIdx(i)}
+                      className={classNames(
+                        "tabbable flex-shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors",
+                        i === Math.min(stripRangeIdx, stripRanges.length - 1)
+                          ? "bg-buttons-purple text-white"
+                          : "bg-background-secondary text-type-dimmed hover:text-white",
+                      )}>
+                      {range.label}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
               {currentSeasonEpisodes.length > 0 ? (
                 <EpisodeStrip
-                  episodes={currentSeasonEpisodes.map((ep) => ({
+                  episodes={shownStripEpisodes.map((ep) => ({
                     id: ep.id,
                     number: ep.number,
                     title: ep.title,

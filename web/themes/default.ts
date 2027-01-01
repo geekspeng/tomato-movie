@@ -315,7 +315,7 @@ export const defaultTheme = {
 
         context: {
           // 与站点主题统一：背景/文字/边框用站点色板，高亮用主题紫
-          background: tokens.shade.c800,
+          background: tokens.black,
           light: tokens.shade.c50,
           border: tokens.ash.c500,
           hoverColor: tokens.ash.c500,

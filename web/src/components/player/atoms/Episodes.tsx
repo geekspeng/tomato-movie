@@ -100,26 +100,7 @@ function EpisodesView({
     [setPlayerMeta, loadingState, router, onChange],
   );
 
-  // 集数较多时按 50 集分段（1-50 / 51-100…），默认选中当前集所在段
   const episodes = loadingState.value?.season.episodes ?? [];
-  const ranges = useMemo(() => {
-    const out: Array<{ label: string; slice: typeof episodes }> = [];
-    for (let i = 0; i < episodes.length; i += 50) {
-      const chunk = episodes.slice(i, i + 50);
-      out.push({
-        label: `${chunk[0].number}-${chunk[chunk.length - 1].number}`,
-        slice: chunk,
-      });
-    }
-    return out;
-  }, [episodes]);
-  const [rangeIndex, setRangeIndex] = useState(0);
-  useEffect(() => {
-    // 季/集变化时，定位到当前集所在段
-    const idx = ranges.findIndex((r) => r.slice.some((ep) => ep.id === meta?.episode?.tmdbId));
-    setRangeIndex(idx === -1 ? 0 : idx);
-  }, [meta?.episode?.tmdbId, ranges]);
-  const shownEpisodes = ranges[Math.min(rangeIndex, ranges.length - 1)]?.slice ?? [];
 
   if (!meta?.tmdbId) return null;
 
@@ -129,9 +110,9 @@ function EpisodesView({
   else if (loadingState.value) {
     const hasUnairedEpisodes = loadingState.value.season.episodes.some((ep) => !hasAired(ep.air_date));
     content = (
-      <Menu.ScrollToActiveSection key={`${selectedSeason}-${rangeIndex}`} className="pb-6">
-        {shownEpisodes.length === 0 ? <Menu.TextDisplay title="No episodes found">{t("player.menus.episodes.emptyState")}</Menu.TextDisplay> : null}
-        {shownEpisodes.map((ep) => {
+      <Menu.ScrollToActiveSection className="pb-6">
+        {episodes.length === 0 ? <Menu.TextDisplay title="No episodes found">{t("player.menus.episodes.emptyState")}</Menu.TextDisplay> : null}
+        {episodes.map((ep) => {
           const episodeProgress = progress.items[meta?.tmdbId]?.episodes?.[ep.id];
 
           let rightSide;
@@ -176,12 +157,8 @@ function EpisodesView({
 
   return (
     <Menu.CardWithScrollable>
-      {/* 固定头：标题 + 季 chips + 范围分段；下方列表独立滚动 */}
+      {/* 固定头：季 chips（多季时）。无标题无分段 */}
       <div className="pb-1">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-[13px] font-semibold text-white">{t("player.menus.episodes.button")}</span>
-          {loadingState?.value ? <span className="text-xs text-video-context-type-secondary">{loadingState.value.season.title}</span> : null}
-        </div>
         {seasons && seasons.length > 1 ? (
           <div className="mb-2 flex gap-1.5 overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {seasons.map((season) => (
@@ -196,24 +173,6 @@ function EpisodesView({
                     : "text-video-context-type-main hover:bg-video-context-hoverColor",
                 )}>
                 {season.title}
-              </button>
-            ))}
-          </div>
-        ) : null}
-        {ranges.length > 1 ? (
-          <div className="mb-1 flex gap-1.5 overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {ranges.map((range, i) => (
-              <button
-                key={range.label}
-                type="button"
-                onClick={() => setRangeIndex(i)}
-                className={classNames(
-                  "tabbable flex-shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors",
-                  i === Math.min(rangeIndex, ranges.length - 1)
-                    ? "bg-video-context-buttons-active text-white"
-                    : "text-video-context-type-main hover:bg-video-context-hoverColor",
-                )}>
-                {range.label}
               </button>
             ))}
           </div>

@@ -42,7 +42,7 @@ export function PlaybackSettingsView({ id }: { id: string }) {
     [display, router],
   );
 
-  const options = [0.5, 0.75, 1, 1.25, 1.5, 2];
+  const options = [2, 1.5, 1.25, 1, 0.75, 0.5];
 
   return (
     <>
