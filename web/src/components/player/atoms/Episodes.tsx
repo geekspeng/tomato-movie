@@ -146,7 +146,7 @@ function EpisodesView({
                       episode: ep.number,
                     })}
                   </span>
-                  <span className="line-clamp-1 break-all">{ep.title}</span>
+                  <span className="line-clamp-1 break-all">{ep.title || t("player.menus.episodes.episodeBadge", { episode: ep.number })}</span>
                 </div>
               </Menu.LinkTitle>
             </Menu.Link>

@@ -97,8 +97,10 @@ function EpisodeStrip(props: {
               active ? "bg-buttons-purple text-white" : "bg-background-secondary text-type-text hover:bg-white/10",
             )}>
             <span className="flex-shrink-0 text-sm font-bold">{String(ep.number).padStart(2, "0")}</span>
-            <span className={classNames("min-w-0 flex-1 truncate text-xs", active ? "text-white/90" : "text-type-text")}>
-              {ep.title}
+            <span
+              className={classNames("min-w-0 flex-1 truncate text-xs", active ? "text-white/90" : "text-type-text")}
+              title={ep.title}>
+              {ep.title || t("player.menus.episodes.episodeBadge", { episode: ep.number })}
             </span>
             {watchedPct > 2 && !active ? (
               <span className="absolute bottom-0 left-0 h-0.5 bg-buttons-purple" style={{ width: `${watchedPct}%` }} />
