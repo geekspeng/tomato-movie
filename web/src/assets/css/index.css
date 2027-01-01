@@ -238,3 +238,13 @@ input[type="range"].styled-slider.slider-progress::-ms-fill-lower {
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y))
     scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y)) !important;
 }
+
+/* iOS 等不支持元素全屏的浏览器：播放器 CSS 全屏兜底（保持自定义控制条可用） */
+.player-css-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 200;
+  width: 100vw !important;
+  height: 100vh !important;
+  background: #000 !important;
+}

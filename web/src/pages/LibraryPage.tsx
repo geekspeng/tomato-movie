@@ -30,10 +30,13 @@ const GENRE_OPTIONS: Record<string, string[]> = {
 export default function LibraryPage() {
   const { t } = useTranslation();
   const enabled = !!getCatalogUrl();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  // 类型从 URL 读取（导航栏分类链接 /library?type=movie 直达对应片库）
+  // 类型从 URL 读取（导航栏分类链接 /library?type=movie 直达对应片库）；页内分类 chips 可切换
   const urlType = TYPE_OPTIONS.find((option) => option === searchParams.get("type")) ?? "";
+  const switchType = (value: string) => {
+    setSearchParams(value ? { type: value } : {}, { replace: true });
+  };
   const [cat, setCat] = useState<string>("");
   const [year, setYear] = useState<string>("");
   const [area, setArea] = useState<string>("");
@@ -120,9 +123,20 @@ export default function LibraryPage() {
         <div className="pt-36 md:pt-24">
           {!urlType ? <h1 className="mb-6 text-3xl font-bold text-type-text">{t("library.title")}</h1> : null}
 
+          {/* 分类 chips（第一行：大类切换，和地区/年份同款展开式） */}
+          <div className={classNames(scrollRow, "mb-2")}>
+            <span className="mr-1 flex-shrink-0 text-sm text-type-secondary">{t("library.categoryLabel")}</span>
+            {TYPE_OPTIONS.map((option) => (
+              <button key={option || "all"} type="button" className={chipClass(urlType === option)} onClick={() => switchType(option)}>
+                {t(option ? `library.type.${option}` : "library.all")}
+              </button>
+            ))}
+          </div>
+
           {/* 子类型 chips（vidhub 分类页式，cat 模糊过滤） */}
           {urlType && GENRE_OPTIONS[urlType] ? (
-            <div className={classNames(scrollRow, "mb-3")}>
+            <div className={classNames(scrollRow, "mb-2")}>
+              <span className="mr-1 flex-shrink-0 text-sm text-type-secondary">{t("library.genreLabel")}</span>
               <button type="button" className={chipClass(cat === "")} onClick={() => setCat("")}>
                 {t("library.all")}
               </button>

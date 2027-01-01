@@ -175,7 +175,9 @@
     "failed": "加载失败，请重试",
     "retry": "重试",
     "notConfigured": "片库未配置，请在环境变量中设置 VITE_CATALOG_URL 或网关地址",
-    "sortLabel": "排序"
+    "sortLabel": "排序",
+    "categoryLabel": "分类",
+    "genreLabel": "类型"
   },
   "media": {
     "episodeDisplay": "第{{season}}季 第{{episode}}集",
@@ -610,7 +612,9 @@
     "history": "观看记录",
     "settings": "设置",
     "calendar": "追剧",
-    "searchPlaceholder": "输入片名关键词搜索"
+    "searchPlaceholder": "输入片名关键词搜索",
+    "searchButton": "搜索",
+    "searchHint": "输入片名关键词，回车或点击搜索"
   },
   "history": {
     "title": "观看记录",

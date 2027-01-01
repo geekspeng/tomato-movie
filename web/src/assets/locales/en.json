@@ -175,7 +175,9 @@
     "failed": "Failed to load, try again",
     "retry": "Retry",
     "notConfigured": "Catalog is not configured. Set VITE_CATALOG_URL or a gateway address in your environment.",
-    "sortLabel": "Sort"
+    "sortLabel": "Sort",
+    "categoryLabel": "Category",
+    "genreLabel": "Genre"
   },
   "media": {
     "episodeDisplay": "S{{season}} E{{episode}}",
@@ -612,7 +614,9 @@
     "history": "History",
     "settings": "Settings",
     "calendar": "Calendar",
-    "searchPlaceholder": "Search titles..."
+    "searchPlaceholder": "Search titles...",
+    "searchButton": "Search",
+    "searchHint": "Type a title, press Enter or click Search"
   },
   "history": {
     "title": "Watch History",

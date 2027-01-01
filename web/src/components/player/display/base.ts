@@ -384,24 +384,43 @@ export function makeVideoElementDisplayInterface(): DisplayInterface {
         isFullscreen = false;
         emit("fullscreen", isFullscreen);
         emit("needstrack", false);
+        // 退出 CSS 全屏（iOS 兜底模式）
+        containerElement?.classList.remove("player-css-fullscreen");
+        try {
+          (screen.orientation as any)?.unlock?.();
+        } catch {}
         if (!fscreen.fullscreenElement) return;
         fscreen.exitFullscreen();
         return;
       }
 
-      // enter fullscreen
-      isFullscreen = true;
-      emit("fullscreen", isFullscreen);
-      if (!canFullscreen() || fscreen.fullscreenElement) return;
-      if (canFullscreenAnyElement()) {
+      // already fullscreen via another element/window
+      if (fscreen.fullscreenElement) return;
+
+      // 标准全屏 API 可用（Android/桌面）
+      if (canFullscreen() && canFullscreenAnyElement()) {
+        isFullscreen = true;
+        emit("fullscreen", isFullscreen);
         if (containerElement) fscreen.requestFullscreen(containerElement);
         return;
       }
-      if (canWebkitFullscreen()) {
-        if (videoElement) {
-          emit("needstrack", true);
-          (videoElement as any).webkitEnterFullscreen();
-        }
+
+      // iPhone Safari 等不支持元素全屏：CSS 全屏兜底。
+      // 不能走 webkitEnterFullscreen —— 那会交给系统播放器，我们的选集/倍速/线路全部失效
+      isFullscreen = true;
+      emit("fullscreen", isFullscreen);
+      if (containerElement) {
+        containerElement.classList.add("player-css-fullscreen");
+        try {
+          (screen.orientation as any)?.lock?.("landscape");
+        } catch {}
+        return;
+      }
+
+      // 没有容器元素的最后兜底（基本不会走到）：交给系统播放器
+      if (canWebkitFullscreen() && videoElement) {
+        emit("needstrack", true);
+        (videoElement as any).webkitEnterFullscreen();
       }
     },
     togglePictureInPicture() {
