@@ -45,6 +45,14 @@ const tokens = {
     c800: "#101020",
     c900: "#0B0B13",
   },
+  tomato: {
+    c50: "#FDECEC",
+    c100: "#F46E6E",
+    c200: "#E44F4F",
+    c300: "#D74747",
+    c400: "#B43434",
+    c500: "#9A2B2B",
+  },
   purple: {
     c50: "#D5AAFF",
     c100: "#C082FF",
@@ -114,7 +122,7 @@ export const defaultTheme = {
 
       // Buttons
       buttons: {
-        toggle: tokens.purple.c300,
+        toggle: tokens.tomato.c300,
         toggleDisabled: tokens.ash.c500,
         danger: tokens.semantic.rose.c300,
         dangerHover: tokens.semantic.rose.c200,
@@ -125,8 +133,8 @@ export const defaultTheme = {
         primary: tokens.white,
         primaryText: tokens.black,
         primaryHover: tokens.semantic.silver.c100,
-        purple: tokens.purple.c500,
-        purpleHover: tokens.purple.c400,
+        purple: tokens.tomato.c300,
+        purpleHover: tokens.tomato.c200,
         cancel: tokens.ash.c500,
         cancelHover: tokens.ash.c300,
       },
@@ -136,8 +144,8 @@ export const defaultTheme = {
         main: tokens.shade.c900,
         secondary: tokens.shade.c600,
         secondaryHover: tokens.shade.c400,
-        accentA: tokens.purple.c500,
-        accentB: tokens.blue.c500,
+        accentA: tokens.tomato.c400,
+        accentB: tokens.tomato.c300,
       },
 
       // Modals
@@ -147,7 +155,7 @@ export const defaultTheme = {
 
       // typography
       type: {
-        logo: tokens.purple.c100,
+        logo: tokens.tomato.c100,
         emphasis: tokens.white,
         text: tokens.shade.c50,
         dimmed: tokens.shade.c50,
@@ -155,8 +163,8 @@ export const defaultTheme = {
         secondary: tokens.ash.c100,
         danger: tokens.semantic.red.c100,
         success: tokens.semantic.green.c100,
-        link: tokens.purple.c100,
-        linkHover: tokens.purple.c50,
+        link: tokens.tomato.c100,
+        linkHover: tokens.tomato.c50,
       },
 
       // search bar
@@ -176,7 +184,7 @@ export const defaultTheme = {
         hoverShadow: tokens.shade.c900,
         shadow: tokens.shade.c700,
         barColor: tokens.ash.c200,
-        barFillColor: tokens.purple.c100,
+        barFillColor: tokens.tomato.c100,
         badge: tokens.shade.c700,
         badgeText: tokens.ash.c100,
       },
@@ -184,7 +192,7 @@ export const defaultTheme = {
       // Large card
       largeCard: {
         background: tokens.shade.c600,
-        icon: tokens.purple.c400,
+        icon: tokens.tomato.c400,
       },
 
       // Dropdown
@@ -221,8 +229,8 @@ export const defaultTheme = {
             secondary: tokens.shade.c200,
             inactive: tokens.shade.c50,
             icon: tokens.shade.c50,
-            iconActivated: tokens.purple.c200,
-            activated: tokens.purple.c50,
+            iconActivated: tokens.tomato.c200,
+            activated: tokens.tomato.c50,
           },
         },
 
@@ -245,14 +253,14 @@ export const defaultTheme = {
       // Onboarding
       onboarding: {
         bar: tokens.shade.c400,
-        barFilled: tokens.purple.c300,
+        barFilled: tokens.tomato.c300,
         divider: tokens.shade.c200,
         card: tokens.shade.c800,
         cardHover: tokens.shade.c700,
         border: tokens.shade.c600,
         good: tokens.purple.c100,
         best: tokens.semantic.yellow.c100,
-        link: tokens.purple.c100,
+        link: tokens.tomato.c100,
       },
 
       // Error page
@@ -281,7 +289,7 @@ export const defaultTheme = {
       progress: {
         background: tokens.ash.c50,
         preloaded: tokens.ash.c50,
-        filled: tokens.purple.c200,
+        filled: tokens.tomato.c200,
       },
 
       // video player
@@ -297,12 +305,12 @@ export const defaultTheme = {
           card: tokens.shade.c700,
           error: tokens.semantic.red.c200,
           success: tokens.semantic.green.c200,
-          loading: tokens.purple.c200,
+          loading: tokens.tomato.c200,
           noresult: tokens.ash.c100,
         },
 
         audio: {
-          set: tokens.purple.c200,
+          set: tokens.tomato.c200,
         },
 
         context: {
@@ -311,19 +319,19 @@ export const defaultTheme = {
           light: tokens.shade.c50,
           border: tokens.ash.c500,
           hoverColor: tokens.ash.c500,
-          buttonFocus: tokens.purple.c200,
+          buttonFocus: tokens.tomato.c200,
           flagBg: tokens.ash.c500,
           inputBg: tokens.shade.c600,
           buttonOverInputHover: tokens.ash.c400,
           inputPlaceholder: tokens.ash.c200,
           cardBorder: tokens.shade.c700,
           slider: tokens.ash.c50,
-          sliderFilled: tokens.purple.c200,
+          sliderFilled: tokens.tomato.c200,
           error: tokens.semantic.red.c200,
 
           buttons: {
             list: tokens.shade.c600,
-            active: tokens.purple.c500,
+            active: tokens.tomato.c300,
           },
 
           closeHover: tokens.ash.c400,
@@ -331,7 +339,7 @@ export const defaultTheme = {
           type: {
             main: tokens.shade.c50,
             secondary: tokens.ash.c100,
-            accent: tokens.purple.c200,
+            accent: tokens.tomato.c200,
           },
         },
       },

@@ -77,8 +77,7 @@ function useNextEpisodeLogic(onChange?: (meta: PlayerMeta) => void) {
   const setShouldStartFromBeginning = usePlayerStore((s) => s.setShouldStartFromBeginning);
   const updateItem = useProgressStore((s) => s.updateItem);
 
-  const isLastEpisode =
-    !meta?.episode?.number || !meta?.episodes?.at(-1)?.number ? false : meta.episode.number === meta.episodes.at(-1)!.number;
+  const isLastEpisode = !meta?.episode?.number || !meta?.episodes?.at(-1)?.number ? false : meta.episode.number === meta.episodes.at(-1)!.number;
 
   const seasons = useSeasons(meta?.tmdbId, isLastEpisode);
   const nextSeason = seasons.value?.find((season) => season.number === (meta?.season?.number ?? 0) + 1);
@@ -177,7 +176,7 @@ export function NextEpisodeBar() {
 
   return (
     <VideoPlayerButton onClick={loadNextEpisode} title={t("player.nextEpisode.next")} className="px-2">
-      <Icon icon={Icons.SKIP_FORWARD} />
+      <Icon icon={Icons.SKIP_EPISODE} />
       <span className="text-[13px] font-semibold text-white">下一集</span>
     </VideoPlayerButton>
   );
