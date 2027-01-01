@@ -233,18 +233,18 @@ export default createTheme({
           light: tokens.shade.c50,
           border: tokens.ash.c500,
           hoverColor: tokens.shade.c400,
-          buttonFocus: "#E44F4F",
+          buttonFocus: tokens.purple.c200,
           flagBg: tokens.ash.c500,
           inputBg: tokens.shade.c600,
           buttonOverInputHover: tokens.shade.c400,
           inputPlaceholder: tokens.shade.c200,
           cardBorder: tokens.shade.c700,
           slider: tokens.shade.c50,
-          sliderFilled: "#E44F4F",
+          sliderFilled: tokens.purple.c200,
 
           buttons: {
             list: tokens.shade.c600,
-            active: "#E44F4F",
+            active: tokens.purple.c500,
           },
 
           closeHover: tokens.shade.c400,
@@ -252,7 +252,7 @@ export default createTheme({
           type: {
             main: tokens.white,
             secondary: tokens.ash.c200,
-            accent: "#E44F4F",
+            accent: tokens.purple.c200,
           },
         },
       },
