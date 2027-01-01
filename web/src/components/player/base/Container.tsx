@@ -69,7 +69,8 @@ function BaseContainer(props: { children?: ReactNode }) {
   return (
     <div ref={containerEl}>
       <OverlayDisplay>
-        <div className="h-full select-none">{props.children}</div>
+        {/* 绝对定位撑满容器：不依赖 popout-location 包装层的自动高度（h-full 链会在此断裂） */}
+        <div className="absolute inset-0 select-none">{props.children}</div>
       </OverlayDisplay>
     </div>
   );
