@@ -79,27 +79,33 @@ export function CastingInternal() {
   useEffect(() => {
     if (!available) return;
 
-    const ins = cast.framework.CastContext.getInstance();
+    // 防御：cast 框架脚本加载失败时（gstatic 国内常不可达）全局 cast 不存在，
+    // 直接跳过投屏初始化，避免 ReferenceError 崩掉整个播放器
+    const w = window as unknown as { cast?: typeof cast; chrome?: typeof chrome };
+    const castApi = w.cast;
+    if (!castApi?.framework || !w.chrome?.cast?.media) return;
+
+    const ins = castApi.framework.CastContext.getInstance();
     setInstance(ins);
     ins.setOptions({
-      receiverApplicationId: chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
-      autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED,
+      receiverApplicationId: w.chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
+      autoJoinPolicy: w.chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED,
     });
 
-    const newPlayer = new cast.framework.RemotePlayer();
+    const newPlayer = new castApi.framework.RemotePlayer();
     setPlayer(newPlayer);
-    const newControlller = new cast.framework.RemotePlayerController(newPlayer);
+    const newControlller = new castApi.framework.RemotePlayerController(newPlayer);
     setController(newControlller);
 
-    function connectionChanged(e: cast.framework.RemotePlayerChangedEvent) {
+    function connectionChanged(e: { field: string; value: boolean }) {
       if (e.field === "isConnected") {
         setIsCasting(e.value);
       }
     }
-    newControlller.addEventListener(cast.framework.RemotePlayerEventType.IS_CONNECTED_CHANGED, connectionChanged);
+    newControlller.addEventListener(castApi.framework.RemotePlayerEventType.IS_CONNECTED_CHANGED, connectionChanged);
 
     return () => {
-      newControlller.removeEventListener(cast.framework.RemotePlayerEventType.IS_CONNECTED_CHANGED, connectionChanged);
+      newControlller.removeEventListener(castApi.framework.RemotePlayerEventType.IS_CONNECTED_CHANGED, connectionChanged);
     };
   }, [available, setPlayer, setController, setInstance, setIsCasting]);
 
