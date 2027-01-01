@@ -228,29 +228,31 @@ export default createTheme({
         },
 
         context: {
-          background: tokens.ash.c900,
+          // 黑底白字，选中=番茄红主题色（与 default 主题统一）
+          background: tokens.shade.c800,
           light: tokens.shade.c50,
-          border: tokens.ash.c600,
-          hoverColor: tokens.ash.c600,
-          buttonFocus: tokens.ash.c500,
+          border: tokens.ash.c500,
+          hoverColor: tokens.shade.c400,
+          buttonFocus: tokens.semantic.red.c200,
           flagBg: tokens.ash.c500,
-          inputBg: tokens.ash.c600,
-          buttonOverInputHover: tokens.ash.c500,
-          inputPlaceholder: tokens.ash.c200,
-          cardBorder: tokens.ash.c700,
-          slider: tokens.ash.c50,
-          sliderFilled: tokens.purple.c200,
+          inputBg: tokens.shade.c600,
+          buttonOverInputHover: tokens.shade.c400,
+          inputPlaceholder: tokens.shade.c200,
+          cardBorder: tokens.shade.c700,
+          slider: tokens.shade.c50,
+          sliderFilled: tokens.semantic.red.c200,
 
           buttons: {
-            list: tokens.ash.c700,
-            active: tokens.ash.c900,
+            list: tokens.shade.c600,
+            active: tokens.semantic.red.c200,
           },
 
-          closeHover: tokens.ash.c800,
+          closeHover: tokens.shade.c400,
 
           type: {
+            main: tokens.white,
             secondary: tokens.ash.c200,
-            accent: tokens.purple.c200,
+            accent: tokens.semantic.red.c200,
           },
         },
       },
