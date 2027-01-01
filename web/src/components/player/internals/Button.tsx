@@ -10,6 +10,7 @@ export interface VideoPlayerButtonProps {
   iconSizeClass?: string;
   className?: string;
   activeClass?: string;
+  title?: string;
 }
 
 export const VideoPlayerButton = forwardRef<HTMLButtonElement, VideoPlayerButtonProps>((props, ref) => {
@@ -17,6 +18,7 @@ export const VideoPlayerButton = forwardRef<HTMLButtonElement, VideoPlayerButton
     <button
       ref={ref}
       type="button"
+      title={props.title}
       onClick={(e) => props.onClick?.(e.currentTarget as HTMLButtonElement)}
       className={classNames([
         "tabbable whitespace-nowrap p-1.5 rounded-full hover:bg-video-buttonBackground hover:bg-opacity-50 transition-transform duration-100 flex items-center gap-1.5",

@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 
+import { Icon, Icons } from "@/components/Icon";
 import { VideoPlayerButton } from "@/components/player/internals/Button";
 import { usePlayerStore } from "@/stores/player/store";
 
@@ -9,8 +10,11 @@ export function Fullscreen() {
   const display = usePlayerStore((s) => s.display);
 
   return (
-    <VideoPlayerButton onClick={() => display?.toggleFullscreen()} className="px-2">
-      <span className="text-[13px] font-semibold text-white">{isFullscreen ? t("player.exitFullscreenLabel") : t("player.fullscreenLabel")}</span>
+    <VideoPlayerButton
+      onClick={() => display?.toggleFullscreen()}
+      title={isFullscreen ? t("player.exitFullscreenLabel") : t("player.fullscreenLabel")}
+      iconSizeClass="text-[22px]">
+      <Icon icon={isFullscreen ? Icons.COMPRESS : Icons.EXPAND} />
     </VideoPlayerButton>
   );
 }

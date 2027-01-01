@@ -72,19 +72,19 @@ function SeasonsView({ selectedSeason, setSeason }: { selectedSeason: string; se
 function EpisodesView({
   id,
   selectedSeason,
-  goBack,
+  onSeasonChange,
   onChange,
 }: {
   id: string;
   selectedSeason: string;
-  goBack?: () => void;
+  onSeasonChange: (seasonId: string) => void;
   onChange?: (meta: PlayerMeta) => void;
 }) {
   const { t } = useTranslation();
   const router = useOverlayRouter(id);
   const { setPlayerMeta } = usePlayerMeta();
   const meta = usePlayerStore((s) => s.meta);
-  const [loadingState] = useSeasonData(meta?.tmdbId ?? "", selectedSeason);
+  const [loadingState, seasons] = useSeasonData(meta?.tmdbId ?? "", selectedSeason);
   const progress = useProgressStore();
 
   const playEpisode = useCallback(
@@ -109,6 +109,25 @@ function EpisodesView({
     const hasUnairedEpisodes = loadingState.value.season.episodes.some((ep) => !hasAired(ep.air_date));
     content = (
       <Menu.ScrollToActiveSection className="pb-6">
+        {/* 一级选集：季切换为内联 chips，选集即确认，无二级返回 */}
+        {seasons && seasons.length > 1 ? (
+          <div className="mb-3 flex gap-1.5 overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {seasons.map((season) => (
+              <button
+                key={season.id}
+                type="button"
+                onClick={() => onSeasonChange(season.id)}
+                className={classNames(
+                  "tabbable flex-shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors",
+                  season.id === selectedSeason
+                    ? "bg-video-context-buttons-active text-white"
+                    : "bg-video-context-hoverColor text-video-context-type-secondary",
+                )}>
+                {season.title}
+              </button>
+            ))}
+          </div>
+        ) : null}
         {loadingState.value.season.episodes.length === 0 ? (
           <Menu.TextDisplay title="No episodes found">{t("player.menus.episodes.emptyState")}</Menu.TextDisplay>
         ) : null}
@@ -157,7 +176,7 @@ function EpisodesView({
 
   return (
     <Menu.CardWithScrollable>
-      <Menu.BackLink onClick={goBack} rightSide={<span>{loadingState?.value?.season.title || t("player.menus.episodes.loadingTitle")}</span>}>
+      <Menu.BackLink rightSide={<span>{loadingState?.value?.season.title || t("player.menus.episodes.loadingTitle")}</span>}>
         <span className="text-[13px] font-semibold text-white">{t("player.menus.episodes.button")}</span>
       </Menu.BackLink>
       {content}
@@ -180,9 +199,8 @@ function EpisodesOverlay({ id, onChange }: { id: string; onChange?: (meta: Playe
   const setSeason = useCallback(
     (seasonId: string) => {
       setSelectedSeason(seasonId);
-      router.navigate("/episodes");
     },
-    [router],
+    [],
   );
 
   return (
@@ -191,8 +209,10 @@ function EpisodesOverlay({ id, onChange }: { id: string; onChange?: (meta: Playe
         <OverlayPage id={id} path="/" width={343} height={431}>
           <SeasonsView setSeason={setSeason} selectedSeason={selectedSeason} />
         </OverlayPage>
-        <OverlayPage id={id} path="/episodes" width={343} height={431}>
-          {selectedSeason.length > 0 ? <EpisodesView selectedSeason={selectedSeason} id={id} goBack={() => router.navigate("/")} onChange={onChange} /> : null}
+        <OverlayPage id={id} path="/episodes" width={343} height={520}>
+          {selectedSeason.length > 0 ? (
+            <EpisodesView selectedSeason={selectedSeason} id={id} onSeasonChange={setSeason} onChange={onChange} />
+          ) : null}
         </OverlayPage>
       </OverlayRouter>
     </Overlay>

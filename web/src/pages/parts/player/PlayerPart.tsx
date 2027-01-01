@@ -1,6 +1,8 @@
 import { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 
 import { BrandPill } from "@/components/layout/BrandPill";
+import { Icon, Icons } from "@/components/Icon";
 import { Player } from "@/components/player";
 import { useSourceErrorRevert } from "@/components/player/hooks/useSourceSelection";
 import { useShouldShowControls } from "@/components/player/hooks/useShouldShowControls";
@@ -19,8 +21,10 @@ export interface PlayerPartProps {
 export function PlayerPart(props: PlayerPartProps) {
   const { showTargets, showTouchTargets } = useShouldShowControls();
   const status = usePlayerStore((s) => s.status);
+  const { t } = useTranslation();
   const { isMobile } = useIsMobile();
   const isLoading = usePlayerStore((s) => s.mediaPlaying.isLoading);
+  const display = usePlayerStore((s) => s.display);
   // vidhub/主流交互：普通状态只留 播放/暂停+画中画+全屏；下一集/倍速/选集/线路仅全屏时出现
   const isFullscreen = usePlayerStore((s) => s.interface.isFullscreen);
   useSourceErrorRevert();
@@ -53,6 +57,15 @@ export function PlayerPart(props: PlayerPartProps) {
       <Player.TopControls show={showTargets}>
         <div className="grid grid-cols-[1fr,auto] xl:grid-cols-3 items-center">
           <div className="flex space-x-3 items-center">
+            {isFullscreen ? (
+              <button
+                type="button"
+                onClick={() => display?.toggleFullscreen()}
+                title={t("player.exitFullscreenLabel")}
+                className="tabbable flex h-9 w-9 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10">
+                <Icon icon={Icons.ARROW_LEFT} />
+              </button>
+            ) : null}
             <Player.Title />
             <Player.BookmarkButton />
           </div>
@@ -63,7 +76,7 @@ export function PlayerPart(props: PlayerPartProps) {
             <BrandPill />
           </div>
           <div className="flex sm:hidden items-center justify-end">
-            {status === playerStatus.PLAYING ? (
+            {status === playerStatus.PLAYING && !isFullscreen ? (
               <>
                 <Player.Airplay />
                 <Player.Chromecast />
@@ -98,50 +111,36 @@ export function PlayerPart(props: PlayerPartProps) {
               </>
             ) : null}
           </Player.LeftSideControls>
-          <div className="flex items-center space-x-1.5">
+          {/* 全部靠右：分集 → 倍速 → 线路 → 画中画 → 全屏（分集/倍速/线路仅全屏） */}
+          <div className="flex items-center space-x-1">
             {isFullscreen ? <Player.Episodes /> : null}
-            {status === playerStatus.PLAYING ? (
-              <>
-                {isFullscreen ? (
-                  <>
-                    <Player.Airplay />
-                    <Player.Chromecast />
-                  </>
-                ) : null}
-                <Player.Pip />
-              </>
-            ) : null}
             {status === playerStatus.PLAYBACK_ERROR || status === playerStatus.PLAYING ? (
               <>
                 {isFullscreen ? <Player.SettingsSpeedButton /> : null}
                 {isFullscreen ? <Player.SettingsSourceButton /> : null}
               </>
             ) : null}
+            {status === playerStatus.PLAYING ? <Player.Pip /> : null}
             <Player.Fullscreen />
           </div>
         </div>
-        <div className="grid grid-cols-[2.5rem,1fr,auto] items-center gap-2 lg:hidden">
-          <div />
-          <div className="flex justify-center space-x-1">
-            {isFullscreen ? <Player.Episodes /> : null}
-            {status === playerStatus.PLAYING && !isFullscreen ? <Player.Pip /> : null}
-            {isFullscreen && status === playerStatus.PLAYING ? (
-              <>
-                <Player.SettingsSpeedButton />
-                <Player.SettingsSourceButton />
-              </>
-            ) : null}
-          </div>
-          <div>
-            <Player.Fullscreen />
-          </div>
+        <div className="flex items-center justify-end gap-1 lg:hidden">
+          {isFullscreen ? <Player.Episodes /> : null}
+          {isFullscreen && status === playerStatus.PLAYBACK_ERROR || status === playerStatus.PLAYING ? (
+            <>
+              {isFullscreen ? <Player.SettingsSpeedButton /> : null}
+              {isFullscreen ? <Player.SettingsSourceButton /> : null}
+            </>
+          ) : null}
+          {status === playerStatus.PLAYING ? <Player.Pip /> : null}
+          <Player.Fullscreen />
         </div>
       </Player.BottomControls>
 
       <Player.VolumeChangedPopout />
       <Player.SourceSwitchToast />
 
-      {isFullscreen ? <Player.NextEpisodeButton controlsShowing={showTargets} onChange={props.onMetaChange} /> : null}
+      {isFullscreen ? <Player.NextEpisodeButton forceShow controlsShowing={showTargets} onChange={props.onMetaChange} /> : null}
     </Player.Container>
   );
 }

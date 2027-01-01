@@ -69,7 +69,12 @@ function useNextSeasonEpisode(nextSeason: MWSeasonMeta | undefined, mediaId: str
   return state;
 }
 
-export function NextEpisodeButton(props: { controlsShowing: boolean; onChange?: (meta: PlayerMeta) => void }) {
+export function NextEpisodeButton(props: {
+  controlsShowing: boolean;
+  /** 全屏时常显（不再按播放进度 90% 门控） */
+  forceShow?: boolean;
+  onChange?: (meta: PlayerMeta) => void;
+}) {
   const { t } = useTranslation();
   const duration = usePlayerStore((s) => s.progress.duration);
   const isHidden = usePlayerStore((s) => s.interface.hideNextEpisodeBtn);
@@ -96,6 +101,7 @@ export function NextEpisodeButton(props: { controlsShowing: boolean; onChange?: 
   const hasAutoplayed = useRef(false);
   if (showingState === "always") show = true;
   else if (showingState === "hover" && props.controlsShowing) show = true;
+  else if (props.forceShow && props.controlsShowing) show = true;
   if (isHidden || status !== "playing" || duration === 0) show = false;
 
   const animation = showingState === "hover" ? "slide-up" : "fade";

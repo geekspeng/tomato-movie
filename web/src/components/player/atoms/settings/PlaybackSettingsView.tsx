@@ -41,7 +41,7 @@ export function PlaybackSettingsView({ id }: { id: string }) {
 
   return (
     <>
-      <Menu.BackLink onClick={() => router.navigate("/")}>{t("player.menus.playback.title")}</Menu.BackLink>
+      <Menu.Title>{t("player.menus.playback.title")}</Menu.Title>
       <Menu.Section>
         <div className="space-y-4 mt-3">
           <Menu.FieldTitle>{t("player.menus.playback.speedLabel")}</Menu.FieldTitle>

@@ -92,11 +92,14 @@ function EpisodeStrip(props: {
             disabled={!aired}
             onClick={() => props.onSelect(ep.id)}
             className={classNames(
-              "relative w-14 flex-shrink-0 overflow-hidden rounded-lg py-2 text-center text-sm font-medium transition-colors",
+              "relative flex w-36 flex-shrink-0 items-center gap-2 overflow-hidden rounded-lg px-2.5 py-2 text-left transition-colors",
               aired ? "tabbable" : "cursor-not-allowed opacity-40",
               active ? "bg-theme-primary text-white" : "bg-background-secondary text-type-text hover:bg-white/10",
             )}>
-            {String(ep.number).padStart(2, "0")}
+            <span className="flex-shrink-0 text-sm font-bold">{String(ep.number).padStart(2, "0")}</span>
+            <span className={classNames("min-w-0 flex-1 truncate text-xs", active ? "text-white/85" : "text-type-secondary")}>
+              {ep.title || t(`library.type.${"show"}`)}
+            </span>
             {watchedPct > 2 && !active ? (
               <span className="absolute bottom-0 left-0 h-0.5 bg-theme-primary" style={{ width: `${watchedPct}%` }} />
             ) : null}
