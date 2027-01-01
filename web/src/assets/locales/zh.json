@@ -174,7 +174,8 @@
     "empty": "没有找到相关内容",
     "failed": "加载失败，请重试",
     "retry": "重试",
-    "notConfigured": "片库未配置，请在环境变量中设置 VITE_CATALOG_URL 或网关地址"
+    "notConfigured": "片库未配置，请在环境变量中设置 VITE_CATALOG_URL 或网关地址",
+    "sortLabel": "排序"
   },
   "media": {
     "episodeDisplay": "第{{season}}季 第{{episode}}集",

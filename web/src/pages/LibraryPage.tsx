@@ -134,46 +134,40 @@ export default function LibraryPage() {
           </div>
         ) : null}
 
-        {/* 地区 / 年份 / 排序 + 总数 */}
-        <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-          <label className="flex items-center gap-2 text-type-secondary">
-            {t("library.area")}
-            <select
-              value={area}
-              onChange={(e) => setArea(e.target.value)}
-              className="rounded-full bg-background-main px-3 py-1.5 text-type-text outline-none border border-utils-divider/50">
-              <option value="">{t("library.all")}</option>
-              {AREA_OPTIONS.filter((option) => option !== "").map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex items-center gap-2 text-type-secondary">
-            {t("library.year")}
-            <select
-              value={year}
-              onChange={(e) => setYear(e.target.value)}
-              className="rounded-full bg-background-main px-3 py-1.5 text-type-text outline-none border border-utils-divider/50">
-              <option value="">{t("library.all")}</option>
-              {years.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-          </label>
-          {!loading && !error ? <span className="ml-auto text-xs text-type-secondary">{t("library.total", { total })}</span> : null}
+        {/* 地区 chips（与子类型同款展开式，不再用下拉框） */}
+        <div className={classNames(scrollRow, "mb-2")}>
+          <span className="mr-1 flex-shrink-0 text-sm text-type-secondary">{t("library.area")}</span>
+          {AREA_OPTIONS.map((option) => (
+            <button key={option || "all"} type="button" className={chipClass(area === option)} onClick={() => setArea(option)}>
+              {option || t("library.all")}
+            </button>
+          ))}
         </div>
 
-        {/* 排序：一行横向滚动 */}
+        {/* 年份 chips */}
+        <div className={classNames(scrollRow, "mb-2")}>
+          <span className="mr-1 flex-shrink-0 text-sm text-type-secondary">{t("library.year")}</span>
+          <button type="button" className={chipClass(year === "")} onClick={() => setYear("")}>
+            {t("library.all")}
+          </button>
+          {years.map((option) => (
+            <button key={option} type="button" className={chipClass(year === String(option))} onClick={() => setYear(String(option))}>
+              {option}
+            </button>
+          ))}
+        </div>
+
+        {/* 排序 + 总数 */}
         <div className={classNames(scrollRow, "mb-8")}>
+          <span className="mr-1 flex-shrink-0 text-sm text-type-secondary">{t("library.sortLabel")}</span>
           {SORT_OPTIONS.map((option) => (
             <button key={option} type="button" className={chipClass(sort === option)} onClick={() => setSort(option)}>
               {t(`library.sort.${option}`)}
             </button>
           ))}
+          {!loading && !error ? (
+            <span className="ml-auto flex-shrink-0 pl-3 text-xs text-type-secondary">{t("library.total", { total })}</span>
+          ) : null}
         </div>
 
         {/* 结果区 */}

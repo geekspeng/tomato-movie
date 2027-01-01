@@ -174,7 +174,8 @@
     "empty": "Nothing found",
     "failed": "Failed to load, try again",
     "retry": "Retry",
-    "notConfigured": "Catalog is not configured. Set VITE_CATALOG_URL or a gateway address in your environment."
+    "notConfigured": "Catalog is not configured. Set VITE_CATALOG_URL or a gateway address in your environment.",
+    "sortLabel": "Sort"
   },
   "media": {
     "episodeDisplay": "S{{season}} E{{episode}}",
