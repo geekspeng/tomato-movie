@@ -337,8 +337,8 @@ export const defaultTheme = {
           closeHover: tokens.ash.c400,
 
           type: {
-            main: tokens.shade.c50,
-            secondary: tokens.ash.c100,
+            main: tokens.white,
+            secondary: tokens.semantic.silver.c300,
             accent: tokens.tomato.c200,
           },
         },
