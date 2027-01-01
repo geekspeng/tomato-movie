@@ -176,7 +176,6 @@ export function NextEpisodeBar() {
 
   return (
     <VideoPlayerButton onClick={loadNextEpisode} title={t("player.nextEpisode.next")} className="px-2">
-      <Icon icon={Icons.SKIP_EPISODE} />
       <span className="text-[13px] font-semibold text-white">下一集</span>
     </VideoPlayerButton>
   );
