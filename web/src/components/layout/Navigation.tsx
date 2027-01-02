@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 
 import { SearchOverlay } from "@/components/layout/SearchOverlay";
-import { Lightbar } from "@/components/utils/Lightbar";
 import { getCatalogUrl } from "@/backend/helpers/catalogApi";
 import { Icon, Icons } from "@/components/Icon";
 import { BlurEllipsis } from "@/pages/layouts/SubPageLayout";
@@ -14,7 +13,6 @@ import { BrandPill } from "./BrandPill";
 
 export interface NavigationProps {
   bg?: boolean;
-  noLightbar?: boolean;
   doBackground?: boolean;
 }
 
@@ -62,19 +60,6 @@ export function Navigation(props: NavigationProps) {
 
   return (
     <>
-      {/* lightbar */}
-      {!props.noLightbar ? (
-        <div
-          className="absolute inset-x-0 top-0 flex h-[88px] items-center justify-center"
-          style={{
-            top: `${bannerHeight}px`,
-          }}>
-          <div className="absolute inset-x-0 -mt-[22%] flex items-center sm:mt-0">
-            <Lightbar />
-          </div>
-        </div>
-      ) : null}
-
       {/* backgrounds - these are seperate because of z-index issues */}
       <div
         className="fixed z-[20] pointer-events-none left-0 right-0 top-0 min-h-[150px]"
