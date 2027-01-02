@@ -100,7 +100,8 @@ function EpisodesView({
     [setPlayerMeta, loadingState, router, onChange],
   );
 
-  const episodes = loadingState.value?.season.episodes ?? [];
+  // 只显示已播出的集（未更新/未定档的直接不显示）
+  const episodes = (loadingState.value?.season.episodes ?? []).filter((ep) => hasAired(ep.air_date));
 
   if (!meta?.tmdbId) return null;
 
@@ -108,14 +109,12 @@ function EpisodesView({
   if (loadingState.error) content = <CenteredText>{t("player.menus.episodes.loadingError")}</CenteredText>;
   else if (loadingState.loading) content = <CenteredText>{t("player.menus.episodes.loadingList")}</CenteredText>;
   else if (loadingState.value) {
-    const hasUnairedEpisodes = loadingState.value.season.episodes.some((ep) => !hasAired(ep.air_date));
     content = (
       <Menu.ScrollToActiveSection className="pb-6">
         {episodes.length === 0 ? <Menu.TextDisplay title="No episodes found">{t("player.menus.episodes.emptyState")}</Menu.TextDisplay> : null}
         {episodes.map((ep) => {
           const episodeProgress = progress.items[meta?.tmdbId]?.episodes?.[ep.id];
           const isActive = ep.id === meta?.episode?.tmdbId;
-          const clickable = hasAired(ep.air_date);
 
           let rightSide;
           if (episodeProgress) {
@@ -129,25 +128,19 @@ function EpisodesView({
               key={ep.id}
               type="button"
               data-active-link={isActive || undefined}
-              onClick={() => clickable && playEpisode(ep.id)}
+              onClick={() => playEpisode(ep.id)}
               className={classNames(
-                "flex w-full -ml-3 items-center py-2 px-3 text-left rounded-lg transition-colors",
-                clickable ? "cursor-pointer tabbable hover:bg-video-context-hoverColor hover:bg-opacity-50" : "cursor-default",
-                isActive
-                  ? "text-video-context-type-accent font-semibold"
-                  : clickable
-                    ? "text-video-context-type-main"
-                    : "text-video-context-type-main text-opacity-25",
+                "flex w-full -ml-3 items-center py-2 px-3 text-left rounded-lg transition-colors cursor-pointer tabbable hover:bg-video-context-hoverColor hover:bg-opacity-50",
+                isActive ? "text-video-context-type-accent font-semibold" : "text-video-context-type-main",
               )}>
               <div className="flex w-full items-center space-x-3">
                 <span className="flex-shrink-0 font-medium">{t("player.menus.episodes.episodeBadge", { episode: ep.number })}</span>
-                <span className="line-clamp-1 break-all font-medium">{ep.title || t("player.menus.episodes.episodeBadge", { episode: ep.number })}</span>
+                {ep.title ? <span className="line-clamp-1 break-all font-medium">{ep.title}</span> : null}
                 <span className="ml-auto flex-shrink-0">{rightSide}</span>
               </div>
             </button>
           );
         })}
-        {hasUnairedEpisodes ? <p>{t("player.menus.episodes.unairedEpisodes")}</p> : null}
       </Menu.ScrollToActiveSection>
     );
   }

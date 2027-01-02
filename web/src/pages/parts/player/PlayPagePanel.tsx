@@ -27,7 +27,6 @@ function EpisodeStrip(props: {
   activeEpisodeId?: string;
   onSelect: (episodeId: string) => void;
 }) {
-  const { t } = useTranslation();
   const tmdbId = usePlayerStore((s) => s.meta?.tmdbId);
   const progressItems = useProgressStore((s) => s.items);
   const stripRef = useRef<HTMLDivElement>(null);
@@ -75,9 +74,8 @@ function EpisodeStrip(props: {
       onPointerUp={endDrag}
       onPointerLeave={endDrag}
       onClickCapture={onClickCapture}
-      className="flex w-full cursor-grab gap-2 overflow-x-auto pb-2 active:cursor-grabbing [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      className="flex w-full cursor-grab gap-2 overflow-x-auto pb-2 active:cursor-grabbing [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap md:overflow-x-visible md:cursor-default md:active:cursor-default">
       {props.episodes.map((ep) => {
-        const aired = !!ep.airDate && hasAired(ep.airDate);
         const active = ep.id === props.activeEpisodeId;
         const episodeProgress = tmdbId ? progressItems[tmdbId]?.episodes?.[ep.id] : undefined;
         const watchedPct = episodeProgress
@@ -88,19 +86,15 @@ function EpisodeStrip(props: {
             key={ep.id}
             type="button"
             ref={active ? (el) => (activeRef.current = el) : undefined}
-            title={aired ? ep.title : t("player.menus.episodes.unairedEpisodes")}
-            disabled={!aired}
+            title={ep.title}
             onClick={() => props.onSelect(ep.id)}
             className={classNames(
-              "relative flex w-36 flex-shrink-0 items-center gap-2 overflow-hidden rounded-lg px-2.5 py-2 text-left transition-colors",
-              aired ? "tabbable" : "cursor-not-allowed opacity-40",
+              "relative flex w-36 flex-shrink-0 items-center gap-2 overflow-hidden rounded-lg px-2.5 py-2 text-left tabbable transition-colors",
               active ? "bg-buttons-purple text-white" : "bg-background-secondary text-type-text hover:bg-white/10",
             )}>
             <span className="flex-shrink-0 text-sm font-bold">{String(ep.number).padStart(2, "0")}</span>
-            <span
-              className={classNames("min-w-0 flex-1 truncate text-xs", active ? "text-white/90" : "text-type-text")}
-              title={ep.title}>
-              {ep.title || t("player.menus.episodes.episodeBadge", { episode: ep.number })}
+            <span className={classNames("min-w-0 flex-1 truncate text-xs", active ? "text-white/90" : "text-type-text")} title={ep.title}>
+              {ep.title}
             </span>
             {watchedPct > 2 && !active ? (
               <span className="absolute bottom-0 left-0 h-0.5 bg-buttons-purple" style={{ width: `${watchedPct}%` }} />
@@ -168,8 +162,11 @@ export function PlayPagePanel(props: { onMetaChange?: (meta: PlayerMeta) => void
   const catalogLines = useMemo(() => getCatalogStreamSources(), [sourceId]);
   const lineSwitch = useSourceScraping(sourceId, "source");
 
-  // 非全屏选集条：50 集/段分类（1-50 / 51-100…），默认定位当前集所在段
-  const currentSeasonEpisodes = seasonData.value?.seasonData.episodes ?? [];
+  // 非全屏选集条：50 集/段分类（1-50 / 51-100…），默认定位当前集所在段；未播出的集不显示
+  const currentSeasonEpisodes = useMemo(
+    () => (seasonData.value?.seasonData.episodes ?? []).filter((ep) => hasAired(ep.air_date)),
+    [seasonData.value],
+  );
   const stripRanges = useMemo(() => {
     const out: Array<{ label: string; from: number; to: number }> = [];
     for (let i = 0; i < currentSeasonEpisodes.length; i += 50) {
