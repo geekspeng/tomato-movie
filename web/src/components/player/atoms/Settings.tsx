@@ -51,7 +51,7 @@ function SettingsOverlay({ id }: { id: string }) {
             <EmbedSelectionView id={id} sourceId={chosenSourceId} />
           </Menu.CardWithScrollable>
         </OverlayPage>
-        <OverlayPage id={id} path="/playback" width={343} height={340}>
+        <OverlayPage id={id} path="/playback" width={343} height={390}>
           <Menu.Card>
             <PlaybackSettingsView id={id} />
           </Menu.Card>

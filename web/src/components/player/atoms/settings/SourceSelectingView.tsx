@@ -133,6 +133,7 @@ export function SourceSelectionView({ id, onChoose }: SourceSelectionViewProps) 
 
   return (
     <>
+      <Menu.Title>线路</Menu.Title>
       <Menu.Section className="pb-4">
         {sources.map((v) =>
           v.id.startsWith("catalog-") ? (

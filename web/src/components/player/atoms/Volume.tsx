@@ -1,7 +1,6 @@
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import { Icon, Icons } from "@/components/Icon";
-import { makePercentage, makePercentageString, useProgressBar } from "@/hooks/useProgressBar";
 import { usePlayerStore } from "@/stores/player/store";
 import { canChangeVolume } from "@/utils/detectFeatures";
 
@@ -11,38 +10,64 @@ interface Props {
   className?: string;
 }
 
+/**
+ * 音量按钮：图标在底栏（下一集之后），悬停/按压时向上弹出竖向滑杆，上下拖动调节
+ */
 export function Volume(props: Props) {
-  const ref = useRef<HTMLDivElement>(null);
+  const sliderRef = useRef<HTMLDivElement>(null);
   const setHovering = usePlayerStore((s) => s.setHoveringLeftControls);
-  const hovering = usePlayerStore((s) => s.interface.leftControlHovering);
   const volume = usePlayerStore((s) => s.mediaPlaying.volume);
   const { setVolume, toggleMute } = useVolume();
+  const [open, setOpen] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [dragPct, setDragPct] = useState(0);
 
-  const commitVolume = useCallback(
-    (percentage: number) => {
-      setVolume(percentage);
+  const handleMouseEnter = useCallback(async () => {
+    const can = await canChangeVolume();
+    setHovering(can);
+    setOpen(can);
+  }, [setHovering]);
+
+  const handleMouseLeave = useCallback(() => {
+    if (!dragging) {
+      setOpen(false);
+      setHovering(false);
+    }
+  }, [dragging, setHovering]);
+
+  const computePct = useCallback(
+    (clientY: number) => {
+      const rect = sliderRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const pct = Math.min(1, Math.max(0, (rect.bottom - clientY) / rect.height));
+      setDragPct(pct);
+      setVolume(pct);
     },
     [setVolume],
   );
 
-  const { dragging, dragPercentage, dragMouseDown } = useProgressBar(ref, commitVolume, true);
+  const onPointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      e.currentTarget.setPointerCapture(e.pointerId);
+      setDragging(true);
+      computePct(e.clientY);
+    },
+    [computePct],
+  );
 
-  const handleClick = useCallback(() => {
-    toggleMute();
-  }, [toggleMute]);
+  const onPointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (!dragging) return;
+      computePct(e.clientY);
+    },
+    [dragging, computePct],
+  );
 
-  const handleMouseEnter = useCallback(async () => {
-    if (await canChangeVolume()) setHovering(true);
-    document.body.classList.add("overflow-y-hidden");
+  const endDrag = useCallback(() => {
+    setDragging(false);
+    setOpen(false);
+    setHovering(false);
   }, [setHovering]);
-
-  const handleMouseLeave = () => {
-    document.body.classList.remove("overflow-y-hidden");
-  };
-
-  let percentage = makePercentage(volume * 100);
-  if (dragging) percentage = makePercentage(dragPercentage);
-  const percentageString = makePercentageString(percentage);
 
   const handleWheel = useCallback(
     (event: React.WheelEvent<HTMLDivElement>) => {
@@ -54,27 +79,45 @@ export function Volume(props: Props) {
     [volume, setVolume],
   );
 
+  const percentage = dragging ? dragPct : volume;
+
   return (
-    <div className={props.className} onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} onWheel={handleWheel}>
-      <div className="pointer-events-auto flex cursor-pointer items-center py-0 touch-none">
-        <div className="px-4 text-2xl text-white" onClick={handleClick}>
-          <Icon icon={percentage > 0 ? Icons.VOLUME : Icons.VOLUME_X} />
-        </div>
-        <div
-          className={`linear -ml-2 w-0 overflow-hidden transition-[width,opacity] duration-300 ${
-            hovering || dragging ? "!w-24 opacity-100" : "w-4 opacity-0"
-          }`}>
-          <div ref={ref} className="flex h-10 w-20 items-center px-2" onMouseDown={dragMouseDown} onTouchStart={dragMouseDown}>
-            <div className="relative h-1 flex-1 rounded-full bg-gray-500 bg-opacity-50">
+    <div
+      className={`relative ${props.className ?? ""}`}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      onWheel={handleWheel}>
+      {/* 向上弹出的竖向滑杆 */}
+      {open ? (
+        <div className="absolute bottom-full left-1/2 mb-3 -translate-x-1/2">
+          <div
+            ref={sliderRef}
+            className="pointer-events-auto flex h-28 w-9 touch-none items-center justify-center rounded-lg border border-video-context-border bg-video-context-background bg-opacity-95"
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}>
+            <div className="relative h-24 w-1.5 rounded-full bg-video-context-slider bg-opacity-25">
               <div
-                className="absolute inset-y-0 left-0 flex items-center justify-end rounded-full bg-video-audio-set"
-                style={{
-                  width: percentageString,
-                }}>
-                <div className="absolute h-3 w-3 translate-x-1/2 rounded-full bg-white" />
-              </div>
+                className="absolute inset-x-0 bottom-0 rounded-full bg-video-context-sliderFilled"
+                style={{ height: `${percentage * 100}%` }}
+              />
+              <div
+                className="absolute left-1/2 h-3 w-3 -translate-x-1/2 translate-y-1/2 rounded-full bg-white"
+                style={{ bottom: `calc(${percentage * 100}% - 6px)` }}
+              />
             </div>
           </div>
+        </div>
+      ) : null}
+      <div className="pointer-events-auto flex cursor-pointer items-center py-0 touch-none">
+        <div
+          className="px-2 text-2xl text-white"
+          onClick={() => {
+            if (!open) setOpen(true);
+            else toggleMute();
+          }}>
+          <Icon icon={percentage > 0 ? Icons.VOLUME : Icons.VOLUME_X} />
         </div>
       </div>
     </div>

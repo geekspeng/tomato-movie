@@ -90,31 +90,19 @@ export function PlayerPart(props: PlayerPartProps) {
       </Player.TopControls>
 
       <Player.BottomControls show={showTargets}>
-        {/* 进度行：播放 + 下一集图标在进度条左侧，时间在进度条右侧 */}
+        {/* 进度行：播放 + 下一集图标 + 音量在进度条左侧，时间在进度条右侧 */}
         <div className="flex items-center space-x-2">
           {status === playerStatus.PLAYING ? (
             <>
               <Player.Pause />
               <Player.NextEpisodeBar />
+              <Player.Volume />
               <Player.ProgressBar />
               <Player.Time />
             </>
           ) : null}
         </div>
-        <div className="hidden lg:flex justify-between" dir="ltr">
-          <Player.LeftSideControls>
-            {status === playerStatus.PLAYING ? (
-              <>
-                {isFullscreen ? (
-                  <>
-                    <Player.SkipBackward />
-                    <Player.SkipForward />
-                  </>
-                ) : null}
-                <Player.Volume />
-              </>
-            ) : null}
-          </Player.LeftSideControls>
+        <div className="hidden lg:flex justify-end" dir="ltr">
           {/* 全部靠右：分集 → 倍速 → 线路 → 画中画 → 全屏（分集/倍速/线路仅全屏） */}
           <div className="flex items-center space-x-1">
             {status === playerStatus.PLAYBACK_ERROR || status === playerStatus.PLAYING ? (

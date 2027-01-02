@@ -46,8 +46,9 @@ export function PlaybackSettingsView({ id }: { id: string }) {
 
   return (
     <>
+      <Menu.Title>倍速</Menu.Title>
       <Menu.Section>
-        <div className="mt-3">
+        <div className="mt-1">
           <ButtonList options={options} selected={playbackRate} onClick={setPlaybackRate} />
         </div>
       </Menu.Section>
