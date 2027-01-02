@@ -1,4 +1,3 @@
-import classNames from "classnames";
 import { useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useAsync } from "react-use";
@@ -8,7 +7,6 @@ import { MWMediaType, MWSeasonMeta } from "@/backend/metadata/types/mw";
 import { Icon, Icons } from "@/components/Icon";
 import { VideoPlayerButton } from "@/components/player/internals/Button";
 import { usePlayerMeta } from "@/components/player/hooks/usePlayerMeta";
-import { Transition } from "@/components/utils/Transition";
 import { PlayerMeta } from "@/stores/player/slices/source";
 import { usePlayerStore } from "@/stores/player/store";
 import { usePreferencesStore } from "@/stores/preferences";
@@ -16,25 +14,6 @@ import { useProgressStore } from "@/stores/progress";
 import { isAutoplayAllowed } from "@/utils/autoplay";
 
 import { hasAired } from "../utils/aired";
-
-function shouldShowNextEpisodeButton(time: number, duration: number): "always" | "hover" | "none" {
-  const percentage = time / duration;
-  const secondsFromEnd = duration - time;
-  if (secondsFromEnd <= 30) return "always";
-  if (percentage >= 0.9) return "hover";
-  return "none";
-}
-
-function Button(props: { className: string; onClick?: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      className={classNames("font-bold rounded h-10 w-40 scale-95 hover:scale-100 transition-all duration-200", props.className)}
-      type="button"
-      onClick={props.onClick}>
-      {props.children}
-    </button>
-  );
-}
 
 function useSeasons(mediaId: string | undefined, isLastEpisode: boolean = false) {
   const state = useAsync(async () => {
@@ -70,7 +49,7 @@ function useNextSeasonEpisode(nextSeason: MWSeasonMeta | undefined, mediaId: str
   return state;
 }
 
-/** 下一集逻辑（底栏图标与片尾浮窗共用） */
+/** 下一集逻辑（底栏图标与自动连播共用） */
 function useNextEpisodeLogic(onChange?: (meta: PlayerMeta) => void) {
   const meta = usePlayerStore((s) => s.meta);
   const { setDirectMeta } = usePlayerMeta();
@@ -108,30 +87,17 @@ function useNextEpisodeLogic(onChange?: (meta: PlayerMeta) => void) {
   return { meta, nextEp, isLastEpisode, nextSeason, loadNextEpisode };
 }
 
-/** 片尾浮窗（临近结尾/自动连播提示），仅剧集 */
-export function NextEpisodeButton(props: { controlsShowing: boolean; onChange?: (meta: PlayerMeta) => void }) {
+/** 底栏下一集按钮（进度条左侧），仅剧集且有下一集时显示；无浮窗、无文字提示 */
+export function NextEpisodeBar() {
   const { t } = useTranslation();
-  const duration = usePlayerStore((s) => s.progress.duration);
-  const isHidden = usePlayerStore((s) => s.interface.hideNextEpisodeBtn);
-  const hideNextEpisodeButton = usePlayerStore((s) => s.hideNextEpisodeButton);
   const metaType = usePlayerStore((s) => s.meta?.type);
+  const duration = usePlayerStore((s) => s.progress.duration);
   const time = usePlayerStore((s) => s.progress.time);
-  const showingState = shouldShowNextEpisodeButton(time, duration);
-  const status = usePlayerStore((s) => s.status);
   const enableAutoplay = usePreferencesStore((s) => s.enableAutoplay);
-
-  const { meta, nextEp, isLastEpisode, nextSeason, loadNextEpisode } = useNextEpisodeLogic(props.onChange);
-
-  let show = false;
+  const { meta, nextEp, loadNextEpisode } = useNextEpisodeLogic();
   const hasAutoplayed = useRef(false);
-  if (showingState === "always") show = true;
-  else if (showingState === "hover" && props.controlsShowing) show = true;
-  if (isHidden || status !== "playing" || duration === 0) show = false;
 
-  const animation = showingState === "hover" ? "slide-up" : "fade";
-  let bottom = "bottom-[calc(6rem+env(safe-area-inset-bottom))]";
-  if (showingState === "always") bottom = props.controlsShowing ? bottom : "bottom-[calc(3rem+env(safe-area-inset-bottom))]";
-
+  // 自动连播（需在设置中开启且环境允许）：临近结尾静默切下一集
   useEffect(() => {
     if (!enableAutoplay || metaType !== "show") return;
     const onePercent = duration / 100;
@@ -143,34 +109,6 @@ export function NextEpisodeButton(props: { controlsShowing: boolean; onChange?: 
       loadNextEpisode();
     }
   }, [duration, enableAutoplay, loadNextEpisode, metaType, time]);
-
-  if (!meta?.episode || !nextEp) return null;
-  if (metaType !== "show") return null;
-
-  return (
-    <Transition animation={animation} show={show} className="absolute right-[calc(3rem+env(safe-area-inset-right))] bottom-0">
-      <div className={classNames(["absolute bottom-0 right-0 transition-[bottom] duration-200 flex items-center space-x-3", bottom])}>
-        <Button
-          className="py-px box-content bg-buttons-secondary hover:bg-buttons-secondaryHover bg-opacity-90 text-buttons-secondaryText"
-          onClick={hideNextEpisodeButton}>
-          {t("player.nextEpisode.cancel")}
-        </Button>
-        <Button
-          onClick={() => loadNextEpisode()}
-          className="bg-buttons-primary hover:bg-buttons-primaryHover text-buttons-primaryText flex justify-center items-center">
-          <Icon className="text-xl mr-1" icon={Icons.SKIP_EPISODE} />
-          {isLastEpisode && nextEp ? t("player.nextEpisode.nextSeason") : t("player.nextEpisode.next")}
-        </Button>
-      </div>
-    </Transition>
-  );
-}
-
-/** 底栏下一集按钮（进度条左侧），仅剧集且有下一集时显示 */
-export function NextEpisodeBar() {
-  const { t } = useTranslation();
-  const metaType = usePlayerStore((s) => s.meta?.type);
-  const { meta, nextEp, loadNextEpisode } = useNextEpisodeLogic();
 
   if (metaType !== "show" || !meta?.episode || !nextEp) return null;
 

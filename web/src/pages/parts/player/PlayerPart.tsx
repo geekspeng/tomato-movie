@@ -143,8 +143,6 @@ export function PlayerPart(props: PlayerPartProps) {
 
       <Player.VolumeChangedPopout />
       <Player.SourceSwitchToast />
-
-      <Player.NextEpisodeButton controlsShowing={showTargets} onChange={props.onMetaChange} />
     </Player.Container>
   );
 }
