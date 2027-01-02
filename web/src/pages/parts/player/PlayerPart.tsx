@@ -90,13 +90,13 @@ export function PlayerPart(props: PlayerPartProps) {
       </Player.TopControls>
 
       <Player.BottomControls show={showTargets}>
-        {/* 进度行：播放 + 下一集图标 + 音量在进度条左侧，时间在进度条右侧 */}
+        {/* 进度行：播放 + 下一集图标在进度条左侧（音量仅 PC，手机无效且用物理键），时间在进度条右侧 */}
         <div className="flex items-center space-x-2">
           {status === playerStatus.PLAYING ? (
             <>
               <Player.Pause />
               <Player.NextEpisodeBar />
-              <Player.Volume />
+              {!isMobile ? <Player.Volume /> : null}
               <Player.ProgressBar />
               <Player.Time />
             </>
