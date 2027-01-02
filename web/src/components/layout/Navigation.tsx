@@ -103,52 +103,55 @@ export function Navigation(props: NavigationProps) {
           top: `${bannerHeight}px`,
         }}>
         <div className="fixed left-0 right-0">
-          {/* 第一行：品牌 + 右侧图标组（搜索靠右） */}
-          <div className="px-4 ssm:px-7 pt-3 flex items-center gap-2 ssm:gap-4">
-            <Link className="block tabbable flex-shrink-0 rounded-full text-xs ssm:text-base" to="/">
-              <BrandPill clickable />
-            </Link>
-            <div className="flex-1" />
-            <div className="pointer-events-auto flex flex-shrink-0 items-center gap-1">
-              <button
-                type="button"
-                onClick={() => setShowSearch(true)}
-                title={t("nav.searchPlaceholder")}
-                className={classNames(
-                  "tabbable flex h-9 w-9 items-center justify-center rounded-full transition-colors",
-                  "text-white/80 hover:bg-white/10 hover:text-white",
-                )}>
-                <Icon icon={Icons.SEARCH} />
-              </button>
-              <Link
-                to="/history"
-                title={t("nav.history")}
-                className={classNames(
-                  "tabbable flex h-9 w-9 items-center justify-center rounded-full transition-colors",
-                  location.pathname === "/history" ? "bg-white/15 text-white" : "text-white/80 hover:bg-white/10 hover:text-white",
-                )}>
-                <Icon icon={Icons.CLOCK} />
+          {/* 与内容列同宽居中：导航条目对齐电影列边缘，而非屏幕边缘 */}
+          <div className="mx-auto w-full max-w-full px-4 sm:px-10 sm:w-[1520px]">
+            {/* 第一行：品牌 + 右侧图标组（搜索靠右） */}
+            <div className="pt-3 flex items-center gap-2 ssm:gap-4">
+              <Link className="block tabbable flex-shrink-0 rounded-full text-xs ssm:text-base" to="/">
+                <BrandPill clickable />
               </Link>
-              <Link
-                to="/settings"
-                title={t("nav.settings")}
-                className={classNames(
-                  "tabbable flex h-9 w-9 items-center justify-center rounded-full transition-colors",
-                  location.pathname === "/settings" ? "bg-white/15 text-white" : "text-white/80 hover:bg-white/10 hover:text-white",
-                )}>
-                <Icon icon={Icons.GEAR} />
-              </Link>
+              <div className="flex-1" />
+              <div className="pointer-events-auto flex flex-shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setShowSearch(true)}
+                  title={t("nav.searchPlaceholder")}
+                  className={classNames(
+                    "tabbable flex h-9 w-9 items-center justify-center rounded-full transition-colors",
+                    "text-white/80 hover:bg-white/10 hover:text-white",
+                  )}>
+                  <Icon icon={Icons.SEARCH} />
+                </button>
+                <Link
+                  to="/history"
+                  title={t("nav.history")}
+                  className={classNames(
+                    "tabbable flex h-9 w-9 items-center justify-center rounded-full transition-colors",
+                    location.pathname === "/history" ? "bg-white/15 text-white" : "text-white/80 hover:bg-white/10 hover:text-white",
+                  )}>
+                  <Icon icon={Icons.CLOCK} />
+                </Link>
+                <Link
+                  to="/settings"
+                  title={t("nav.settings")}
+                  className={classNames(
+                    "tabbable flex h-9 w-9 items-center justify-center rounded-full transition-colors",
+                    location.pathname === "/settings" ? "bg-white/15 text-white" : "text-white/80 hover:bg-white/10 hover:text-white",
+                  )}>
+                  <Icon icon={Icons.GEAR} />
+                </Link>
+              </div>
             </div>
-          </div>
 
-          {/* 第二行：首页 + 分类 */}
-          <nav className="pointer-events-auto mt-1 flex items-center gap-0.5 ssm:gap-1 overflow-x-auto px-4 pb-2 ssm:px-7 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {categoryItems.map((entry) => (
-              <Link key={entry.to} to={entry.to} className={linkClass(isItemActive(entry.to, entry.end))}>
-                {entry.label}
-              </Link>
-            ))}
-          </nav>
+            {/* 第二行：首页 + 分类 */}
+            <nav className="pointer-events-auto mt-1 flex items-center gap-0.5 ssm:gap-1 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {categoryItems.map((entry) => (
+                <Link key={entry.to} to={entry.to} className={linkClass(isItemActive(entry.to, entry.end))}>
+                  {entry.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
         </div>
       </div>
 

@@ -22,18 +22,33 @@ export function Volume(props: Props) {
   const [dragging, setDragging] = useState(false);
   const [dragPct, setDragPct] = useState(0);
 
+  const closeTimer = useRef<number | null>(null);
+
+  const cancelClose = useCallback(() => {
+    if (closeTimer.current !== null) {
+      clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+  }, []);
+
+  const scheduleClose = useCallback(() => {
+    cancelClose();
+    closeTimer.current = window.setTimeout(() => setOpen(false), 250);
+  }, [cancelClose]);
+
   const handleMouseEnter = useCallback(async () => {
+    cancelClose();
     const can = await canChangeVolume();
     setHovering(can);
     setOpen(can);
-  }, [setHovering]);
+  }, [cancelClose, setHovering]);
 
   const handleMouseLeave = useCallback(() => {
     if (!dragging) {
-      setOpen(false);
       setHovering(false);
+      scheduleClose();
     }
-  }, [dragging, setHovering]);
+  }, [dragging, setHovering, scheduleClose]);
 
   const computePct = useCallback(
     (clientY: number) => {
@@ -63,11 +78,17 @@ export function Volume(props: Props) {
     [dragging, computePct],
   );
 
-  const endDrag = useCallback(() => {
-    setDragging(false);
-    setOpen(false);
-    setHovering(false);
-  }, [setHovering]);
+  const endDrag = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      setDragging(false);
+      // 鼠标：滑杆仍在悬停区，移开时经 mouseleave 延迟关闭；触摸：松手后延迟关闭
+      if (e.pointerType !== "mouse") {
+        setHovering(false);
+        scheduleClose();
+      }
+    },
+    [scheduleClose, setHovering],
+  );
 
   const handleWheel = useCallback(
     (event: React.WheelEvent<HTMLDivElement>) => {
@@ -87,9 +108,9 @@ export function Volume(props: Props) {
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onWheel={handleWheel}>
-      {/* 向上弹出的竖向滑杆 */}
+      {/* 向上弹出的竖向滑杆（pb-3 桥接图标与滑杆间隙，鼠标移动途中不消失） */}
       {open ? (
-        <div className="absolute bottom-full left-1/2 mb-3 -translate-x-1/2">
+        <div className="absolute bottom-full left-1/2 -translate-x-1/2 pb-3">
           <div
             ref={sliderRef}
             className="pointer-events-auto flex h-28 w-9 touch-none items-center justify-center rounded-lg border border-video-context-border bg-video-context-background bg-opacity-95"
